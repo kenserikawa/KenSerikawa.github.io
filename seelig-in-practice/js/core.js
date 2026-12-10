@@ -1,10 +1,3 @@
-// Lógica pura del Diario de la Buena Suerte. Sin DOM ni almacenamiento:
-// todo lo que hay aquí se prueba con `node --test`.
-
-// ---------------------------------------------------------------------------
-// Hechos y categorías
-// ---------------------------------------------------------------------------
-
 export const CATEGORIES = ['buena-suerte', 'buena-intencion', 'por-ver', 'suerte', 'espera'];
 
 export const CATEGORY_LABELS = {
@@ -34,8 +27,6 @@ function isIsoString(value) {
   return typeof value === 'string' && !Number.isNaN(Date.parse(value));
 }
 
-// Valida y normaliza las respuestas de un hecho. Lanza Error con un mensaje
-// pensado para enseñarse junto al campo.
 function normalizeAnswers({ date, text, dependedOnMe, opensDoor }) {
   if (!isDateKey(date)) throw new Error('La fecha no es válida.');
   const clean = typeof text === 'string' ? text.trim() : '';
@@ -100,10 +91,6 @@ export function isValidEntry(value) {
   return OUTCOMES.includes(outcome) && isIsoString(resolvedAt);
 }
 
-// ---------------------------------------------------------------------------
-// Fechas (siempre en hora local; nunca `new Date('YYYY-MM-DD')`, que es UTC)
-// ---------------------------------------------------------------------------
-
 const pad = (n) => String(n).padStart(2, '0');
 
 export function toDateKey(d) {
@@ -121,8 +108,6 @@ function addDays(key, n) {
   return toDateKey(d);
 }
 
-// El repaso nocturno a veces pasa de medianoche: antes de las 04:00 cuenta
-// como el día anterior.
 export function defaultReviewDate(now) {
   const key = toDateKey(now);
   return now.getHours() < 4 ? addDays(key, -1) : key;
@@ -130,16 +115,14 @@ export function defaultReviewDate(now) {
 
 const OLDEST_REVIEW = '2000-01-01';
 
-// La fecha que se está repasando: la elegida si es real y razonable (ni
-// futura ni un año a medio teclear); si no, la de por defecto.
 export function reviewDateFor(selected, now) {
   if (isDateKey(selected) && selected >= OLDEST_REVIEW && selected <= toDateKey(now)) return selected;
   return defaultReviewDate(now);
 }
 
 export function weekRange(key) {
-  const offset = (fromDateKey(key).getDay() + 6) % 7; // lunes = 0
-  const start = addDays(key, -offset);
+  const daysSinceMonday = (fromDateKey(key).getDay() + 6) % 7;
+  const start = addDays(key, -daysSinceMonday);
   return { start, end: addDays(start, 6) };
 }
 
@@ -169,28 +152,30 @@ export function pendingSeeds(entries) {
 
 const dayTitleFormat = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
 
+export function reviewTitle(key, now) {
+  const today = defaultReviewDate(now);
+  if (key === today) return 'Hoy';
+  if (key === addDays(today, -1)) return 'Ayer';
+  return formatDayTitle(key);
+}
+
 export function formatDayTitle(key) {
   return dayTitleFormat.format(fromDateKey(key));
 }
 
 const monthName = new Intl.DateTimeFormat('es-ES', { month: 'long' });
 
-// «Semana del 7 al 13 de diciembre»; el año solo aparece si no es el actual.
-export function formatWeekTitle(start, end, now) {
+export function formatWeekRange(start, end, now) {
   const a = fromDateKey(start);
   const b = fromDateKey(end);
   const year = (d) => (d.getFullYear() !== now.getFullYear() || a.getFullYear() !== b.getFullYear() ? ` de ${d.getFullYear()}` : '');
   const endText = `${b.getDate()} de ${monthName.format(b)}${year(b)}`;
   if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) {
-    return `Semana del ${a.getDate()} al ${endText}`;
+    return `Del ${a.getDate()} al ${endText}`;
   }
   const startYear = a.getFullYear() !== b.getFullYear() ? ` de ${a.getFullYear()}` : '';
-  return `Semana del ${a.getDate()} de ${monthName.format(a)}${startYear} al ${endText}`;
+  return `Del ${a.getDate()} de ${monthName.format(a)}${startYear} al ${endText}`;
 }
-
-// ---------------------------------------------------------------------------
-// Copia de seguridad, importación y recordatorio
-// ---------------------------------------------------------------------------
 
 export function emptyData() {
   return { version: 1, entries: [], settings: { introSeen: false, reminderTime: '22:00', lastExportAt: null } };
@@ -245,7 +230,7 @@ export function lastExportText(iso, now) {
   if (!iso) return 'Aún no has hecho ninguna copia';
   const then = fromDateKey(toDateKey(new Date(iso)));
   const today = fromDateKey(toDateKey(now));
-  const days = Math.round((today - then) / DAY_MS); // redondeo: los días de cambio de hora no duran 24 h
+  const days = Math.round((today - then) / DAY_MS);
   if (days <= 0) return 'Última copia: hoy';
   return `Última copia: hace ${days} ${days === 1 ? 'día' : 'días'}`;
 }
@@ -254,7 +239,6 @@ const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 const icsText = (s) => s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 
-// RFC 5545: líneas de 75 octetos como mucho; la continuación empieza por un espacio.
 function foldIcsLine(line) {
   const encoder = new TextEncoder();
   const parts = [];
@@ -305,4 +289,25 @@ export function buildIcs({ time, url, now }) {
     'END:VCALENDAR',
   ];
   return `${lines.map(foldIcsLine).join('\r\n')}\r\n`;
+}
+
+export const HINTS = [
+  '¿Qué te pasó que no esperabas?',
+  '¿Qué pequeño riesgo asumiste?',
+  '¿A quién diste las gracias?',
+  '¿Qué dejaste para otro día?',
+];
+
+export function hintAt(n) {
+  return HINTS[((n % HINTS.length) + HINTS.length) % HINTS.length];
+}
+
+export function withEntry(entries, entry) {
+  return entries.some((e) => e.id === entry.id)
+    ? entries.map((e) => (e.id === entry.id ? entry : e))
+    : [...entries, entry];
+}
+
+export function withoutEntry(entries, id) {
+  return entries.filter((e) => e.id !== id);
 }
