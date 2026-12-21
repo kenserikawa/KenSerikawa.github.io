@@ -2,9 +2,8 @@ import {
   CATEGORIES, CATEGORY_LABELS, categorize, defaultReviewDate, formatDayTitle, formatWeekRange,
   pendingSeeds, resolveEntry, shiftWeek, summarizeWeek, toDateKey, weekRange, withEntry,
 } from '../core.js';
-import { glyph, h, icon, showToast } from '../ui.js';
+import { gardenBed, glyph, h, icon, showToast } from '../ui.js';
 
-const MAX_STAGGER = 10;
 const RESOLVED_MESSAGE = {
   opened: 'Ahora es Buena Suerte',
   'not-opened': 'Ahora es Buena intención',
@@ -16,25 +15,6 @@ const seedId = (entry) => `seed-${entry.id}`;
 
 function plural(n, one, many) {
   return `${n} ${n === 1 ? one : many}`;
-}
-
-function sedimentJar(summary, animate) {
-  const entries = summary.days.flatMap((day) => day.entries);
-  const description = CATEGORIES
-    .filter((c) => summary.counts[c] > 0)
-    .map((c) => `${summary.counts[c]} ${CATEGORY_LABELS[c]}`)
-    .join(', ');
-  const jar = h('div', {
-    class: animate ? 'jar is-animated' : 'jar',
-    role: 'img',
-    'aria-label': entries.length ? `El poso de esta semana: ${description}.` : 'El poso de esta semana está vacío.',
-  });
-  entries.forEach((entry, i) => {
-    const grain = h('span', { class: 'grain' }, icon(categorize(entry)));
-    grain.style.setProperty('--i', String(Math.min(i, MAX_STAGGER)));
-    jar.append(grain);
-  });
-  return jar;
 }
 
 function countsList(summary) {
@@ -105,7 +85,7 @@ export function renderWeek(root, ctx, { animate = false } = {}) {
   };
 
   const emptyNote = isCurrentWeek
-    ? h('p', { class: 'muted' }, 'Aún no hay nada esta semana. ', h('a', { href: '#hoy' }, 'Haz el repaso de hoy'))
+    ? h('p', { class: 'muted' }, 'Aún no has plantado nada esta semana. ', h('a', { href: '#hoy' }, 'Haz el repaso de hoy'))
     : h('p', { class: 'muted' }, 'Esta semana no apuntaste nada.');
 
   root.append(h('div', { class: 'view' },
@@ -115,10 +95,11 @@ export function renderWeek(root, ctx, { animate = false } = {}) {
         h('button', { type: 'button', id: 'prev-week', class: 'icon-button', 'aria-label': 'Semana anterior', 'aria-describedby': 'week-range', onclick: () => go(-1) }, glyph('chevron-left')),
         h('p', { id: 'week-range', class: 'week-nav__range' }, formatWeekRange(summary.start, summary.end, now)),
         h('button', { type: 'button', id: 'next-week', class: 'icon-button', 'aria-label': 'Semana siguiente', 'aria-describedby': 'week-range', disabled: isCurrentWeek, onclick: () => go(1) }, glyph('chevron-right')))),
-    h('section', { class: 'section', 'aria-labelledby': 'sediment-title' },
-      h('h2', { id: 'sediment-title' }, 'El poso'),
-      total ? h('p', { class: 'muted' }, `${plural(total, 'hecho', 'hechos')}, un grano por cada uno, en el orden en que pasaron.`) : emptyNote,
-      h('div', { class: 'sediment' }, sedimentJar(summary, animate), countsList(summary))),
+    h('section', { class: 'section', 'aria-labelledby': 'garden-title' },
+      h('h2', { id: 'garden-title' }, 'El huerto'),
+      total ? h('p', { class: 'muted' }, `${plural(total, 'hecho', 'hechos')}, una planta por cada uno, en el orden en que pasaron.`) : emptyNote,
+      gardenBed({ entries: days.flatMap((day) => day.entries), name: 'El huerto de esta semana', animate }),
+      countsList(summary)),
     seeds.length
       ? h('section', { class: 'section', 'aria-labelledby': 'seeds-title' },
         h('h2', { id: 'seeds-title', tabindex: '-1' }, 'Por ver'),

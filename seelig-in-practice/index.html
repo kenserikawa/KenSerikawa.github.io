@@ -10,8 +10,8 @@
   <link rel="canonical" href="https://kenserikawa.github.io/seelig-in-practice/">
   <meta name="robots" content="index, follow">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f2de" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1f231c" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -30,6 +30,8 @@
   <meta name="twitter:description" content="Un minuto cada noche para separar la suerte de la Buena Suerte que siembras.">
   <meta name="twitter:image" content="https://kenserikawa.github.io/seelig-in-practice/img/og.png">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Diario de la Buena Suerte","url":"https://kenserikawa.github.io/seelig-in-practice/","description":"Un repaso de un minuto al final del día para separar la suerte de la Buena Suerte que siembras.","applicationCategory":"LifestyleApplication","operatingSystem":"Web","inLanguage":"es","isAccessibleForFree":true}</script>
+  <link rel="preload" href="fonts/caveat.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/app.js"></script>
 </head>
@@ -39,7 +41,7 @@
     <div class="container app-header__inner">
       <p class="brand"><svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="img/favicon.svg#clover"></use></svg>Diario de la Buena Suerte</p>
       <nav class="tab-bar" id="tabs" aria-label="Secciones">
-        <a href="#hoy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4,20h4L19,9l-4,-4L4,16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Hoy</span></a>
+        <a href="#hoy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4,20h4L19,9l-4,-4L4,16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Hoy</span></a>
         <a href="#semana"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4,10h16M9,3v4M15,3v4"/></g></svg><span>Semana</span></a>
         <a href="#idea"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9,18h6M10,21h4M12,3a6,6,0,0,0,-3.5,10.9c0.6,0.5,1,1.2,1,2.1h5c0,-0.9,0.4,-1.6,1,-2.1A6,6,0,0,0,12,3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>La idea</span></a>
       </nav>

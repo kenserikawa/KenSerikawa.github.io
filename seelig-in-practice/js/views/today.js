@@ -2,7 +2,7 @@ import {
   CATEGORY_LABELS, MAX_TEXT, categorize, createEntry, formatDayTitle, hintAt, reviewDateFor, reviewTitle,
   toDateKey, updateEntry, withEntry, withoutEntry,
 } from '../core.js';
-import { glyph, h, icon, openSheet, segmented, showToast } from '../ui.js';
+import { gardenBed, glyph, h, icon, openSheet, segmented, showToast } from '../ui.js';
 
 const COUNTER_FROM = 240;
 const DEPENDED_OPTIONS = [['yes', 'Sí'], ['no', 'No']];
@@ -84,7 +84,7 @@ function entryForm({ values, outcome = null, idPrefix, submitLabel, hint = null,
     const category = ready ? categorize({ ...answers, outcome: answers.opensDoor === 'maybe' ? outcome : null }) : null;
     if (category === shownCategory) return;
     shownCategory = category;
-    preview.replaceChildren(...(category ? ['Quedará como ', icon(category), h('strong', {}, CATEGORY_LABELS[category])] : []));
+    preview.replaceChildren(...(category ? ['Crecerá como ', icon(category), h('strong', {}, CATEGORY_LABELS[category])] : []));
   };
 
   form.addEventListener('input', () => sync({ reveal: true }));
@@ -172,13 +172,14 @@ function dayContent(ctx, date) {
       ctx.update((d) => ({ ...d, entries: withEntry(d.entries, entry) }), { focus: '#entry-text' });
     },
   });
+  const bed = gardenBed({ entries, name: 'El huerto de este día', newEntryId: lastSavedId });
   const list = entries.length
     ? h('ul', { class: 'rows' }, entries.map((entry) => h('li', {}, entryRow(ctx, entry))))
-    : h('p', { class: 'muted' }, 'Aún no hay nada apuntado este día.');
+    : h('p', { class: 'muted' }, 'Aún no hay nada plantado este día. Apunta algo y brotará aquí.');
   lastSavedId = null;
   return [
     form,
-    h('section', { class: 'section', 'aria-labelledby': 'day-title' }, h('h2', { id: 'day-title', tabindex: '-1' }, 'Lo que has apuntado'), list),
+    h('section', { class: 'section', 'aria-labelledby': 'day-title' }, h('h2', { id: 'day-title', tabindex: '-1' }, 'Lo que has plantado'), bed, list),
   ];
 }
 

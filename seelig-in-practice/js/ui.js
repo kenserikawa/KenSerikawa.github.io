@@ -1,7 +1,8 @@
-import { CATEGORY_LABELS } from './core.js';
+import { CATEGORIES, CATEGORY_LABELS, categorize } from './core.js';
 
 const TOAST_MS = 6000;
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const MAX_GROWTH_STAGGER = 12;
 
 const CATEGORY_CLASS = {
   'buena-suerte': 'good-luck',
@@ -54,6 +55,26 @@ export function glyph(name) {
 
 export function categoryLabel(category) {
   return h('span', { class: 'category' }, icon(category), h('span', {}, CATEGORY_LABELS[category]));
+}
+
+function describePlants(entries) {
+  const counts = Object.fromEntries(CATEGORIES.map((c) => [c, 0]));
+  for (const entry of entries) counts[categorize(entry)] += 1;
+  return CATEGORIES.filter((c) => counts[c] > 0).map((c) => `${counts[c]} ${CATEGORY_LABELS[c]}`).join(', ');
+}
+
+export function gardenBed({ entries, name, animate = false, newEntryId = null }) {
+  const bed = h('div', {
+    class: animate ? 'garden is-animated' : 'garden',
+    role: 'img',
+    'aria-label': entries.length ? `${name}: ${describePlants(entries)}.` : `${name} está vacío.`,
+  });
+  entries.forEach((entry, i) => {
+    const plant = h('span', { class: entry.id === newEntryId ? 'plant is-new' : 'plant' }, icon(categorize(entry)));
+    if (animate) plant.style.setProperty('--i', String(Math.min(i, MAX_GROWTH_STAGGER)));
+    bed.append(plant);
+  });
+  return bed;
 }
 
 export function segmented({ name, legend, options, value, id }) {
