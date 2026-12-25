@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El Cuñado de la Noche</title>
+  <meta name="description" content="Cien citas de cuñadismo navideño, enmarcadas como merecen. Busca la tuya y vota la mejor frase de la cena.">
+  <meta name="theme-color" content="#6b1220">
+  <meta property="og:title" content="El Cuñado de la Noche">
+  <meta property="og:description" content="Cien citas de cuñadismo navideño, enmarcadas como merecen.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:url" content="https://kenserikawa.github.io/el-cunado-de-la-noche/">
+  <meta property="og:image" content="https://kenserikawa.github.io/el-cunado-de-la-noche/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/Gloock-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="salto" href="#galeria">Saltar a la galería</a>
+
+  <svg class="luces" id="luces" aria-hidden="true"></svg>
+
+  <header class="cabecera">
+    <h1>El Cuñado de la Noche</h1>
+    <p>Cien frases que alguien dirá esta Navidad en tu mesa, enmarcadas como merecen.</p>
+  </header>
+
+  <main>
+    <section class="destacada" aria-labelledby="destacada-titulo">
+      <h2 id="destacada-titulo">La cita del día</h2>
+      <div class="marco marco-grande" id="marco" data-marco="oro">
+        <blockquote class="lienzo">
+          <p id="destacada-texto">Descolgando la cita de hoy…</p>
+          <footer class="firma" id="destacada-firma"></footer>
+        </blockquote>
+      </div>
+      <div class="bajo-cuadro">
+        <div class="acciones">
+          <button class="boton boton-principal" id="aleatoria" type="button" disabled>Sacar otra al azar</button>
+          <button class="boton" id="votar-destacada" type="button" disabled>Votar</button>
+          <button class="boton" id="compartir" type="button" disabled>Compartir</button>
+          <button class="enlace" id="volver" type="button" hidden>Volver a la cita del día</button>
+        </div>
+        <div class="leyenda">
+          <p id="leyenda-titulo">El marco indica el nivel de cuñadismo</p>
+          <ul id="leyenda" aria-labelledby="leyenda-titulo"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="palmares" aria-labelledby="palmares-titulo">
+      <div class="palmares-interior">
+        <div class="palmares-intro">
+          <h2 id="palmares-titulo" tabindex="-1">La mejor frase de la cena</h2>
+          <p>Pasad el móvil por la mesa y que cada uno vote. El recuento se guarda en este navegador.</p>
+          <button class="enlace" id="reiniciar" type="button" hidden>Borrar todos los votos</button>
+        </div>
+        <ol class="podio" id="podio"></ol>
+        <p class="vacio" id="podio-vacio">Todavía no hay votos. Pulsa «Votar» en cualquier cuadro y aparecerá aquí.</p>
+      </div>
+    </section>
+
+    <section class="galeria" id="galeria" aria-labelledby="galeria-titulo" tabindex="-1">
+      <h2 id="galeria-titulo">La colección</h2>
+      <p class="entradilla">Cuanto más cuñadismo tiene la frase, mejor es el marco: madera hasta el nivel 6, bronce para el 7, plata para el 8, oro para el 9 y gala con bombillas para el 10.</p>
+
+      <div class="controles">
+        <label class="buscador">
+          <span>Buscar una frase o un pariente</span>
+          <input type="search" id="buscador" placeholder="gambas, suegro, piso…" autocomplete="off">
+        </label>
+        <div class="filtros" id="filtros" role="group" aria-label="Filtrar por categoría"></div>
+      </div>
+
+      <div class="resultado">
+        <p id="recuento" role="status"></p>
+        <button class="enlace" id="limpiar" type="button" hidden>Quitar filtros</button>
+      </div>
+      <div class="sala" id="sala"></div>
+      <button class="boton ver-mas" id="ver-mas" type="button" hidden>Ver más citas</button>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Las frases son inventadas. El parecido con tu cuñado, no.</p>
+  </footer>
+
+  <p class="oculto" id="anuncio" role="status"></p>
+  <div class="aviso" id="aviso">
+    <span id="aviso-texto" role="status"></span>
+    <button class="enlace" id="deshacer" type="button" hidden>Deshacer</button>
+  </div>
+
+  <template id="plantilla-cuadro">
+    <article class="cuadro">
+      <div class="marco"><blockquote class="lienzo"><p></p><footer class="firma"></footer></blockquote></div>
+      <div class="pie-cuadro">
+        <p class="ficha"></p>
+        <button class="boton votar" type="button">Votar</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
