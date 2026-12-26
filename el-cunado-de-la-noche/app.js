@@ -226,9 +226,6 @@ function segun(cita) {
 function pintarBotonNivel(boton, cita) {
   boton.hidden = !estado.conectado;
   boton.dataset.nivelDe = cita.id;
-  boton.classList.toggle('votado', cita.id in estado.misMarcos);
-  boton.querySelector('.marco').dataset.marco = marcoDe(cita).id;
-  boton.querySelector('.nombre-marco').textContent = marcoDe(cita).nombre;
   boton.setAttribute('aria-label', `Votar el nivel de cuñadismo. ${segun(cita)}`);
 }
 
@@ -383,10 +380,19 @@ function corazonGrande(x, y) {
 
 /** Dos toques seguidos en un cuadro dan «Me gusta»; nunca lo quitan. */
 let toque = { marco: null, hora: 0 };
+// Un toque en un cuadro de la galería abre la votación; dos seguidos dan corazón
+let esperaToque;
+let selectorAbierto = false; // si el toque sirve para cerrar la votación, no la vuelve a abrir
 function tocarMarco(e, marco) {
+  clearTimeout(esperaToque);
+  const abrir = marco.querySelector('.abrir-nivel:not([hidden])');
+  if (abrir && e.detail === 0) { abrirSelector(abrir); return; } // teclado o lector de pantalla
   const seguido = toque.marco === marco && e.timeStamp - toque.hora < 350;
   toque = seguido ? { marco: null, hora: 0 } : { marco, hora: e.timeStamp };
-  if (!seguido) return;
+  if (!seguido) {
+    if (abrir && !selectorAbierto) esperaToque = setTimeout(() => { if (abrir.isConnected) abrirSelector(abrir); }, 350);
+    return;
+  }
   const boton = marco.id === 'marco' ? $('votar-destacada') : marco.closest('.cuadro')?.querySelector('[data-votar]');
   if (!boton || boton.hidden) return;
   getSelection().removeAllRanges(); // el doble clic selecciona una palabra
@@ -726,6 +732,7 @@ async function iniciar() {
     aplicarFiltros({ categoria: null, busqueda: '' });
     $('buscador').focus({ preventScroll: true });
   });
+  addEventListener('pointerdown', () => { selectorAbierto = !!HTMLElement.prototype.showPopover && $('selector').matches(':popover-open'); }, true);
   if (HTMLElement.prototype.showPopover) addEventListener('scroll', () => $('selector').hidePopover(), { passive: true });
   else $('selector').hidden = true;
   $('selector').addEventListener('toggle', (e) => { if (e.newState === 'closed') selector.cita = null; });
@@ -744,8 +751,6 @@ async function iniciar() {
       if (!sinMovimiento.matches) opcion.querySelector('.marco').animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.3)', offset: .5 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
       votarMarco(Number(opcion.closest('.opciones').dataset.cita), Number(opcion.dataset.elegir));
     }
-    const abrir = e.target.closest('.abrir-nivel');
-    if (abrir) abrirSelector(abrir);
     const marco = e.target.closest('.marco:not(.muestra)');
     if (marco) tocarMarco(e, marco);
   });

@@ -97,7 +97,7 @@
 
     <section class="galeria" id="galeria" aria-labelledby="galeria-titulo" tabindex="-1">
       <h2 id="galeria-titulo">La colección</h2>
-      <p class="entradilla">Cuanto más cuñadismo tiene la frase, mejor es el marco: madera, bronce, plata, oro y gala con bombillas. <span id="como-votar" hidden>Lo decidís entre todos: toca el marco que hay debajo de cada cuadro.</span></p>
+      <p class="entradilla">Cuanto más cuñadismo tiene la frase, mejor es el marco: madera, bronce, plata, oro y gala con bombillas. <span id="como-votar" hidden>Lo decidís entre todos: toca un cuadro para votar.</span></p>
 
       <div class="controles">
         <label class="buscador">
@@ -135,10 +135,9 @@
 
   <template id="plantilla-cuadro">
     <article class="cuadro">
-      <div class="marco"><blockquote class="lienzo"><p></p><footer class="firma"></footer></blockquote></div>
+      <div class="marco"><blockquote class="lienzo"><p></p><footer class="firma"></footer></blockquote><button class="abrir-nivel" type="button" aria-haspopup="dialog"></button></div>
       <div class="pie-cuadro">
         <p class="ficha"></p>
-        <button class="abrir-nivel" type="button" aria-haspopup="dialog"><span class="marco muestra"><span class="lienzo"></span></span><span class="nombre-marco"></span></button>
         <button class="corazon votar" type="button"></button>
       </div>
     </article>

@@ -151,11 +151,8 @@ a.enlace { color: inherit; }
 .boton-principal:hover { background: var(--oro-claro); }
 
 /* Votar el marco desde la galería */
-.abrir-nivel { display: flex; align-items: center; gap: .55rem; min-height: 48px; margin-left: auto; padding: 0; border: 0; border-radius: 3px; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.abrir-nivel .muestra { transition: scale .15s; }
-.abrir-nivel:hover .muestra { scale: 1.12; }
-.abrir-nivel:active .muestra { scale: .88; }
-.abrir-nivel.votado .muestra { outline: 2px solid var(--oro); outline-offset: 3px; }
+/* El cuadro entero es el botón de votar */
+.abrir-nivel { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .selector { position: fixed; inset: auto; width: max-content; max-width: calc(100vw - 24px); margin: 0; padding: 1rem; border: 0; border-radius: 3px; background: var(--mantel); color: var(--tinta); box-shadow: 0 10px 34px rgb(35 3 9 / .6); }
 .selector:popover-open { animation: asoma .2s cubic-bezier(.2, .9, .3, 1.2); }
 @keyframes asoma { from { opacity: 0; transform: translateY(10px) scale(.96); } }
@@ -259,7 +256,6 @@ a.enlace { color: inherit; }
 .cuadro .marco { flex: 1; display: grid; }
 .cuadro .lienzo { min-height: 9rem; font-size: 1.35rem; }
 .cuadro.corta .lienzo { min-height: 12rem; font-size: 1.8rem; line-height: 1.16; }
-.nombre-marco { text-decoration: underline; text-underline-offset: 3px; }
 .pie-cuadro .ficha { line-height: 1.2; }
 .pie-cuadro { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1rem; }
 .cuadro.grande .lienzo { padding: 2rem 2.25rem; font-size: 1.9rem; line-height: 1.16; }
