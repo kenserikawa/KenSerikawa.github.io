@@ -3,18 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>El Cuñado de la Noche</title>
-  <meta name="description" content="Cien citas de cuñadismo navideño, enmarcadas como merecen. Busca la tuya, dale a «Me gusta» y cuelga la que se ha dicho en tu mesa.">
+  <title>El Cuñado de la Noche: frases de cuñado para la cena de Navidad</title>
+  <meta name="description" content="Frases de cuñado para sobrevivir a la cena de Navidad. Saca una al azar, vota cuánto cuñadismo tiene, dale un corazón y cuelga la que se ha dicho en tu mesa.">
+  <meta name="application-name" content="El Cuñado de la Noche">
   <meta name="theme-color" content="#6b1220">
+  <link rel="canonical" href="https://kenserikawa.github.io/el-cunado-de-la-noche/">
   <meta property="og:title" content="El Cuñado de la Noche">
-  <meta property="og:description" content="Cien citas de cuñadismo navideño, enmarcadas como merecen.">
+  <meta property="og:description" content="Frases de cuñado para la cena de Navidad. Vota cuánto cuñadismo tienen, elige la mejor y cuelga la tuya.">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="El Cuñado de la Noche">
   <meta property="og:locale" content="es_ES">
   <meta property="og:url" content="https://kenserikawa.github.io/el-cunado-de-la-noche/">
   <meta property="og:image" content="https://kenserikawa.github.io/el-cunado-de-la-noche/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Cuadro con marco dorado y bombillas sobre un mantel navideño: «¿Alquilado todavía? Estás tirando el dinero, te lo digo yo.», firmado por el cuñado.">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "El Cuñado de la Noche", "url": "https://kenserikawa.github.io/el-cunado-de-la-noche/", "description": "Frases de cuñado para sobrevivir a la cena de Navidad. Saca una al azar, vota cuánto cuñadismo tiene, dale un corazón y cuelga la que se ha dicho en tu mesa.", "inLanguage": "es", "image": "https://kenserikawa.github.io/el-cunado-de-la-noche/og.jpg"}</script>
   <link rel="icon" href="icono.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/Gloock-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -40,18 +46,14 @@
           <p id="destacada-texto">Descolgando la cita de hoy…</p>
           <footer class="firma" id="destacada-firma"></footer>
         </blockquote>
+        <button class="abrir-nivel" type="button" aria-haspopup="dialog" hidden></button>
       </div>
       <div class="bajo-cuadro">
         <div class="acciones">
           <button class="boton boton-principal" id="aleatoria" type="button" disabled>Sacar otra al azar</button>
           <button class="corazon" id="votar-destacada" type="button" disabled></button>
-          <button class="boton" id="compartir" type="button" disabled>Compartir</button>
+          <button class="icono" id="compartir" type="button" aria-label="Compartir" title="Compartir" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.300 10.700l7.400-4.300M8.300 13.300l7.400 4.300"/><circle cx="18" cy="5" r="2.900"/><circle cx="6" cy="12" r="2.900"/><circle cx="18" cy="19" r="2.900"/></svg></button>
           <a class="enlace" id="ir-colgar" href="#colgar" hidden>Colgar mi frase</a>
-        </div>
-        <div class="leyenda">
-          <p id="leyenda-titulo">El marco indica el nivel de cuñadismo</p>
-          <ul class="opciones" id="leyenda" aria-labelledby="leyenda-titulo"></ul>
-          <p class="segun" id="destacada-segun"></p>
         </div>
       </div>
     </section>
@@ -120,7 +122,7 @@
   </main>
 
   <footer class="pie">
-    <p>Las frases de la colección son inventadas. El parecido con tu cuñado, no.</p>
+    <p>Las cien primeras frases son inventadas; las demás las manda la gente. El parecido con tu cuñado no es casualidad.</p>
     <p id="privacidad" hidden>Sin registro ni publicidad. Tus corazones y votos se guardan con un número al azar, sin tu nombre. El formulario usa Cloudflare Turnstile para frenar a los robots.</p>
   </footer>
 

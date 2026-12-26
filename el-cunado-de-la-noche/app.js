@@ -22,7 +22,7 @@ const MARCOS = [
   { id: 'oro', nombre: 'Oro', cuanto: 'mucho', hasta: 9 },
   { id: 'gala', nombre: 'Gala', cuanto: 'cuñadísimo', hasta: 10 },
 ];
-const VOTOS_DE_SALIDA = 5; // lo que pesa el nivel inicial frente a los votos
+const VOTOS_DE_SALIDA = 1; // el nivel inicial cuenta como un voto más: así cada voto se nota
 const MINIMOS = [1.5, 2.5, 3.5, 4.3]; // media necesaria para bronce, plata, oro y gala
 const AUTORES = ['El cuñado', 'La cuñada', 'El tío', 'La tía', 'El suegro', 'La suegra', 'El abuelo', 'La abuela', 'El primo', 'La prima'];
 
@@ -91,7 +91,6 @@ async function conectar() {
     return;
   }
   for (const id of ['palmares', 'colgar', 'ir-colgar', 'orden-caja', 'privacidad', 'votar-destacada', 'como-votar']) $(id).hidden = false;
-  $('leyenda-titulo').textContent = '¿Cuánto cuñadismo tiene? Toca un marco';
   const pedida = Number(new URLSearchParams(location.search).get('cita'));
   const enviada = pedida > 100 && estado.citas.find((c) => c.id === pedida);
   destacar(enviada || estado.destacada, enviada ? 'Te han enviado esta cita' : $('destacada-titulo').textContent);
@@ -209,7 +208,6 @@ function pintarNivel(id) {
     animarMarco(marco, nuevo > antes);
   });
   document.querySelectorAll(`.abrir-nivel[data-nivel-de="${id}"]`).forEach((b) => pintarBotonNivel(b, cita));
-  if (estado.destacada === cita) pintarOpciones($('leyenda'), $('destacada-segun'), cita);
   if (selector.cita === cita) pintarOpciones($('selector-opciones'), $('selector-segun'), cita);
 }
 
@@ -224,7 +222,7 @@ function segun(cita) {
 }
 
 function pintarBotonNivel(boton, cita) {
-  boton.hidden = !estado.conectado;
+  boton.hidden = !estado.conectado || !HTMLElement.prototype.showPopover;
   boton.dataset.nivelDe = cita.id;
   boton.setAttribute('aria-label', `Votar el nivel de cuñadismo. ${segun(cita)}`);
 }
@@ -250,7 +248,7 @@ function pintarOpciones(lista, pie, cita) {
   const mio = estado.misMarcos[cita.id] ?? 0;
   [...lista.children].forEach((li, i) => {
     const boton = li.firstElementChild;
-    const actual = nivelDe(cita) === i + 1;
+    const actual = (mio || nivelDe(cita)) === i + 1; // lo que has votado o, si no has votado, cómo está
     boton.disabled = !estado.conectado;
     boton.classList.toggle('actual', actual);
     boton.setAttribute('aria-pressed', String(mio === i + 1));
@@ -262,11 +260,6 @@ function pintarOpciones(lista, pie, cita) {
 const selector = { cita: null };
 
 function abrirSelector(boton) {
-  if (!HTMLElement.prototype.showPopover) { // navegadores antiguos: se vota desde la portada
-    destacar(citaDe(Number(boton.dataset.nivelDe)), 'Vota esta cita');
-    $('destacada-titulo').scrollIntoView();
-    return;
-  }
   selector.cita = citaDe(Number(boton.dataset.nivelDe));
   pintarOpciones($('selector-opciones'), $('selector-segun'), selector.cita);
   const caja = $('selector');
@@ -308,6 +301,36 @@ function animarMarco(marco, sube) {
 /* ---------- Animaciones del corazón ---------- */
 
 const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+
+function soltarDestello(marco, parteHorizontal) {
+  const destello = crear('span', 'destello', '');
+  destello.setAttribute('aria-hidden', 'true');
+  // Un punto al azar del contorno, repartido según lo que mide cada lado
+  const largo = `${4 + Math.random() * 92}%`;
+  const orilla = `calc(${Math.random() < .5 ? '0%' : '100% - var(--g)'} + var(--g) * ${(.2 + Math.random() * .6).toFixed(2)})`;
+  const horizontal = Math.random() < parteHorizontal;
+  destello.style.left = horizontal ? largo : orilla;
+  destello.style.top = horizontal ? orilla : largo;
+  marco.append(destello);
+  const talla = .55 + Math.random() * .75;
+  destello.animate([
+    { transform: 'scale(0) rotate(0)', opacity: 0 },
+    { transform: `scale(${talla}) rotate(35deg)`, opacity: 1, offset: .4 },
+    { transform: 'scale(0) rotate(80deg)', opacity: 0 },
+  ], { duration: 800 + Math.random() * 500, delay: Math.random() * 300, fill: 'both', easing: 'ease-in-out' }).finished.catch(() => {}).then(() => destello.remove());
+}
+
+/** Destellos continuos en la moldura de los cuadros de gala que se ven en pantalla. */
+function destellar() {
+  if (document.hidden || sinMovimiento.matches) return;
+  document.querySelectorAll('.marco[data-marco="gala"]:not(.muestra)').forEach((marco) => {
+    const { top, bottom, width, height } = marco.getBoundingClientRect();
+    if (bottom < 0 || top > innerHeight || !width) return;
+    // Los cuadros grandes sueltan más de uno a la vez
+    for (let quedan = Math.ceil((width + height) / 800); quedan > 0; quedan -= 1) soltarDestello(marco, width / (width + height));
+  });
+}
+setInterval(destellar, 340);
 
 /** Añade una pieza decorativa, la anima y la retira al terminar. */
 function pieza(padre, clase, fotogramas, opciones, html = '') {
@@ -380,7 +403,7 @@ function corazonGrande(x, y) {
 
 /** Dos toques seguidos en un cuadro dan «Me gusta»; nunca lo quitan. */
 let toque = { marco: null, hora: 0 };
-// Un toque en un cuadro de la galería abre la votación; dos seguidos dan corazón
+// Un toque en un cuadro abre la votación; dos seguidos dan corazón
 let esperaToque;
 let selectorAbierto = false; // si el toque sirve para cerrar la votación, no la vuelve a abrir
 function tocarMarco(e, marco) {
@@ -456,7 +479,7 @@ function destacar(cita, titulo) {
   $('marco').dataset.marco = marcoDe(cita).id;
   $('marco').dataset.cita = cita.id;
   firmar($('destacada-firma'), cita);
-  pintarOpciones($('leyenda'), $('destacada-segun'), cita);
+  pintarBotonNivel($('marco').querySelector('.abrir-nivel'), cita);
   $('votar-destacada').dataset.votar = cita.id;
   pintarBotonLike($('votar-destacada'));
   $('volver').hidden = esDelDia;

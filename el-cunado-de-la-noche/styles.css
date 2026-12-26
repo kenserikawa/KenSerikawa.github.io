@@ -113,19 +113,22 @@ button, input { font: inherit; color: inherit; }
   66% { transform: rotate(.9deg); } 85% { transform: rotate(-.35deg); } 100% { transform: rotate(0); }
 }
 
-.bajo-cuadro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 1.75rem 3rem; margin-top: 2.25rem; }
+.bajo-cuadro { margin-top: 2.25rem; }
 .acciones { display: flex; flex-wrap: wrap; gap: .6rem; }
+.icono { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 3px; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.icono svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; transition: scale .15s; }
+.icono:hover svg { scale: 1.1; }
+.icono:active svg { scale: .85; }
 .acciones .enlace { display: inline-flex; align-items: center; margin-left: .5rem; }
 a.enlace { color: inherit; }
 
-/* Leyenda de niveles */
+/* Los cinco marcos para votar */
 .opciones { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 0; padding: 0; }
 .opcion { display: flex; align-items: center; gap: .55rem; min-height: 52px; padding: .4rem .45rem; border: 2px solid transparent; border-radius: 3px; background: none; line-height: 1.15; text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .opcion:disabled { cursor: default; }
 @media (hover: hover) { .opcion:enabled:hover { border-color: currentColor; } }
 .opcion.actual { background: var(--mantel); color: var(--tinta); }
 .opcion[aria-pressed="true"] { border-color: var(--oro); }
-.leyenda .opciones { margin-left: -.45rem; }
 .segun { min-height: 1.5em; margin-top: .4rem; }
 .opcion .nombre { font-weight: 700; }
 .opcion .rango { display: block; font-weight: 400; font-size: 1rem; white-space: nowrap; }
@@ -150,9 +153,10 @@ a.enlace { color: inherit; }
 .boton-principal { background: var(--mantel); border-color: var(--mantel); color: var(--tinta); }
 .boton-principal:hover { background: var(--oro-claro); }
 
-/* Votar el marco desde la galería */
 /* El cuadro entero es el botón de votar */
 .abrir-nivel { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.destello { position: absolute; z-index: 2; width: 34px; height: 34px; margin: -17px 0 0 -17px; pointer-events: none; background: radial-gradient(circle, rgb(255 236 178 / .75), transparent 55%); }
+.destello::before { content: ""; position: absolute; inset: 0; background: #fffdf3; clip-path: polygon(50% 0, 55% 45%, 100% 50%, 55% 55%, 50% 100%, 45% 55%, 0 50%, 45% 45%); }
 .selector { position: fixed; inset: auto; width: max-content; max-width: calc(100vw - 24px); margin: 0; padding: 1rem; border: 0; border-radius: 3px; background: var(--mantel); color: var(--tinta); box-shadow: 0 10px 34px rgb(35 3 9 / .6); }
 .selector:popover-open { animation: asoma .2s cubic-bezier(.2, .9, .3, 1.2); }
 @keyframes asoma { from { opacity: 0; transform: translateY(10px) scale(.96); } }
@@ -304,20 +308,20 @@ a.enlace { color: inherit; }
   .podio li:first-child .lienzo { padding: 7rem 1.5rem 1.75rem; }
   .marco[data-marco="gala"]:not(.muestra) { --g: 22px; }
   /* En el móvil, los cinco marcos en fila: se leen como una escala de menos a más */
-  .opciones, .leyenda .opciones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin-inline: -.35rem 0; }
+  .opciones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin-inline: -.35rem 0; }
   .opcion { width: 100%; flex-direction: column; justify-content: center; gap: .45rem; min-height: 76px; padding: .5rem .1rem; }
   .opcion .nombre { font-size: 1rem; }
   .opcion .rango { display: none; }
   .selector { width: calc(100vw - 24px); }
-  .leyenda { width: 100%; }
   .acciones .boton { flex: 1 1 8rem; }
   .acciones .boton-principal { flex-basis: 100%; }
-  .acciones .enlace { margin-left: 0; }
+  .acciones .enlace { margin-left: auto; }
+  .acciones .corazon { margin-left: -10px; }
   .cuadro.grande .lienzo { padding: 1.75rem 1.5rem; font-size: 1.65rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .marco-grande.oscila { animation: none; }
-  .aviso, .boton, .filtro, .latido, .muestra { transition: none; }
+  .aviso, .boton, .filtro, .latido, .icono svg { transition: none; }
   .selector:popover-open { animation: none; }
 }
