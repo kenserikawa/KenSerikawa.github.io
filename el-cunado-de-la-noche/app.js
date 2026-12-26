@@ -1,4 +1,6 @@
-const CLAVE_VOTOS = 'cunado-de-la-noche:votos';
+const { api: API, turnstile: TURNSTILE } = window.CUNADO;
+const CLAVE_GUSTAN = 'cunado-de-la-noche:me-gusta';
+const CLAVE_VISITANTE = 'cunado-de-la-noche:visitante';
 const POR_PAGINA = 24;
 const CATEGORIAS = {
   'Comida': 'comida',
@@ -19,90 +21,128 @@ const MARCOS = [
   { id: 'oro', nombre: 'Oro', hasta: 9, rango: 'nivel 9' },
   { id: 'gala', nombre: 'Gala', hasta: 10, rango: 'nivel 10' },
 ];
+const AUTORES = ['El cuñado', 'La cuñada', 'El tío', 'La tía', 'El suegro', 'La suegra', 'El abuelo', 'La abuela', 'El primo', 'La prima'];
 const marcoDe = (nivel) => MARCOS.find((m) => nivel <= m.hasta).id;
 
 const $ = (id) => document.getElementById(id);
-const estado = { citas: [], delDia: null, destacada: null, categoria: null, busqueda: '', visibles: POR_PAGINA, votos: leerVotos() };
+const estado = {
+  base: [], citas: [], delDia: null, destacada: null,
+  categoria: null, busqueda: '', orden: '', visibles: POR_PAGINA,
+  conectado: false, likes: {}, gustan: new Set(leer(CLAVE_GUSTAN, [])), enviando: new Set(),
+};
 
-/* ---------- Votos ---------- */
+/* ---------- Navegador y servidor ---------- */
 
-function leerVotos() {
+function leer(clave, siFalta) {
   try {
-    const datos = JSON.parse(localStorage.getItem(CLAVE_VOTOS)) ?? {};
-    return Object.fromEntries(Object.entries(datos).filter(([, n]) => Number.isInteger(n) && n > 0));
+    return JSON.parse(localStorage.getItem(clave)) ?? siFalta;
   } catch {
-    return {};
+    return siFalta;
   }
 }
 
-function guardarVotos() {
+function guardar(clave, valor) {
   try {
-    localStorage.setItem(CLAVE_VOTOS, JSON.stringify(estado.votos));
-    return true;
-  } catch {
-    return false;
+    localStorage.setItem(clave, JSON.stringify(valor));
+  } catch { /* sin almacenamiento: vale para esta visita */ }
+}
+
+let visitante = leer(CLAVE_VISITANTE, null);
+function idVisitante() {
+  if (!visitante) guardar(CLAVE_VISITANTE, visitante = crypto.randomUUID());
+  return visitante;
+}
+
+async function pedir(ruta, cuerpo) {
+  const respuesta = await fetch(API + ruta, {
+    signal: AbortSignal.timeout(10000),
+    ...(cuerpo && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) throw Object.assign(new Error(datos.error), { deServidor: true, campo: datos.campo });
+  return datos;
+}
+
+const explicar = (error) => (error.deServidor ? error.message : 'No hay conexión con el servidor. Prueba otra vez en un momento.');
+
+async function conectar() {
+  if (!API) return;
+  try {
+    const { frases, likes } = await pedir('/api/frases');
+    estado.likes = likes;
+    estado.citas = [...frases, ...estado.base];
+    estado.citas.forEach(indexar);
+    estado.conectado = true;
+  } catch (error) {
+    console.warn('Sin servidor de likes:', error);
+    return;
+  }
+  for (const id of ['palmares', 'colgar', 'ir-colgar', 'orden-caja', 'privacidad', 'votar-destacada']) $(id).hidden = false;
+  const pedida = Number(new URLSearchParams(location.search).get('cita'));
+  const enviada = pedida > 100 && estado.citas.find((c) => c.id === pedida);
+  if (enviada) destacar(enviada, 'Te han enviado esta cita');
+  pintarGaleria();
+  pintarLikes();
+}
+
+/* ---------- Me gusta ---------- */
+
+async function alternarLike(id) {
+  if (estado.enviando.has(id)) return;
+  const activo = !estado.gustan.has(id);
+  const antes = estado.likes[id] ?? 0;
+  const marcar = (gusta, n) => {
+    if (gusta) estado.gustan.add(id);
+    else estado.gustan.delete(id);
+    estado.likes[id] = n;
+    guardar(CLAVE_GUSTAN, [...estado.gustan]);
+    pintarLikes();
+  };
+  estado.enviando.add(id);
+  marcar(activo, Math.max(0, antes + (activo ? 1 : -1)));
+  try {
+    const { n } = await pedir('/api/likes', { id, visitante: idVisitante(), activo });
+    marcar(activo, n);
+  } catch (error) {
+    marcar(!activo, antes);
+    avisar(explicar(error));
+  } finally {
+    estado.enviando.delete(id);
   }
 }
 
-function cambiarVoto(id, cantidad) {
-  const antes = { ...estado.votos };
-  const total = (estado.votos[id] ?? 0) + cantidad;
-  if (total > 0) estado.votos[id] = total;
-  else delete estado.votos[id];
-  const guardado = guardarVotos();
-  pintarVotos();
-  if (!guardado) avisar('Voto contado, pero este navegador no permite guardarlo.');
-  else avisar(cantidad > 0 ? `Voto guardado. Esta frase lleva ${plural(total, 'voto')}.` : 'Voto quitado.', antes);
-}
-
-function deshacer(votos) {
-  estado.votos = votos;
-  guardarVotos();
-  pintarVotos();
-  avisar('Hecho: los votos están como antes.');
-}
-
-function pintarVotos() {
-  document.querySelectorAll('[data-votar]').forEach(pintarBotonVoto);
+function pintarLikes() {
   pintarPodio();
+  document.querySelectorAll('[data-votar]').forEach(pintarBotonLike);
 }
 
-function pintarBotonVoto(boton) {
-  const cita = estado.citas.find((c) => c.id === Number(boton.dataset.votar));
-  const n = estado.votos[cita.id] ?? 0;
-  boton.textContent = n ? `Votar (${n})` : 'Votar';
-  boton.classList.toggle('votado', n > 0);
-  boton.setAttribute('aria-label', `${boton.textContent}: ${cita.texto}`);
+function pintarBotonLike(boton) {
+  const id = Number(boton.dataset.votar);
+  const n = estado.likes[id] ?? 0;
+  boton.hidden = !estado.conectado;
+  boton.textContent = n ? `Me gusta (${n})` : 'Me gusta';
+  boton.classList.toggle('votado', estado.gustan.has(id));
+  boton.setAttribute('aria-pressed', String(estado.gustan.has(id)));
+  boton.setAttribute('aria-label', `${boton.textContent}: ${estado.citas.find((c) => c.id === id)?.texto}`);
 }
+
+const porLikes = (a, b) => (estado.likes[b.id] ?? 0) - (estado.likes[a.id] ?? 0) || b.nivel - a.nivel;
 
 function pintarPodio() {
-  const ganadoras = estado.citas
-    .filter((c) => estado.votos[c.id])
-    .sort((a, b) => estado.votos[b.id] - estado.votos[a.id] || b.nivel - a.nivel)
-    .slice(0, 3);
-
+  const ganadoras = estado.citas.filter((c) => estado.likes[c.id] > 0).sort(porLikes).slice(0, 3);
+  const enfocado = $('podio').contains(document.activeElement) && document.activeElement.dataset.votar;
   $('podio').replaceChildren(...ganadoras.map((cita, i) => {
     const li = document.createElement('li');
     const cuadro = crearCuadro(cita);
-    const votos = plural(estado.votos[cita.id], 'voto');
     cuadro.classList.remove('grande');
-    cuadro.querySelector('.ficha').textContent = votos;
     if (i === 0) cuadro.querySelector('.marco').append(crearEscarapela());
-    const quitar = crear('button', 'boton', 'Quitar un voto');
-    quitar.type = 'button';
-    quitar.setAttribute('aria-label', `Quitar un voto: ${cita.texto}`);
-    quitar.addEventListener('click', () => {
-      cambiarVoto(cita.id, -1);
-      $('palmares-titulo').focus({ preventScroll: true });
-    });
-    cuadro.querySelector('.votar').replaceWith(quitar);
     li.append(cuadro);
     return li;
   }));
   $('podio').dataset.total = ganadoras.length;
   $('podio').hidden = !ganadoras.length;
   $('podio-vacio').hidden = ganadoras.length > 0;
-  $('reiniciar').hidden = !ganadoras.length;
+  if (enfocado) ($('podio').querySelector(`[data-votar="${enfocado}"]`) ?? $('palmares-titulo')).focus({ preventScroll: true });
 }
 
 function crearEscarapela() {
@@ -125,7 +165,7 @@ function citaDelDia() {
   const hoy = new Date();
   const dia = Math.floor(Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()) / 86400000);
   // 37 es coprimo con 100: recorre las cien citas sin repetir y salta de categoría cada día.
-  return estado.citas[(dia * 37) % estado.citas.length];
+  return estado.base[(dia * 37) % estado.base.length];
 }
 
 function destacar(cita, titulo) {
@@ -141,7 +181,7 @@ function destacar(cita, titulo) {
     else li.removeAttribute('aria-current');
   }
   $('votar-destacada').dataset.votar = cita.id;
-  pintarBotonVoto($('votar-destacada'));
+  pintarBotonLike($('votar-destacada'));
   $('volver').hidden = esDelDia;
 }
 
@@ -195,10 +235,13 @@ async function compartir() {
 
 const normalizar = (t) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
+const indexar = (c) => { c.indice = normalizar(`${c.texto} ${c.autor} ${c.categoria}`); };
+
 function filtrar() {
   const palabras = normalizar(estado.busqueda).split(/\s+/).filter(Boolean);
-  return estado.citas.filter((c) =>
+  const lista = estado.citas.filter((c) =>
     (!estado.categoria || c.categoria === estado.categoria) && palabras.every((p) => c.indice.includes(p)));
+  return estado.orden === 'gustan' ? lista.sort(porLikes) : lista;
 }
 
 function crearCuadro(cita) {
@@ -212,7 +255,7 @@ function crearCuadro(cita) {
   cuadro.querySelector('.ficha').textContent = cita.categoria;
   const boton = cuadro.querySelector('.votar');
   boton.dataset.votar = cita.id;
-  pintarBotonVoto(boton);
+  pintarBotonLike(boton);
   return cuadro;
 }
 
@@ -257,6 +300,99 @@ function pintarFiltros() {
   }));
 }
 
+/* ---------- Colgar una frase ---------- */
+
+const captcha = { id: null, token: '', cargando: false };
+
+function cargarCaptcha() {
+  if (captcha.cargando) return;
+  captcha.cargando = true;
+  const script = document.createElement('script');
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  script.onload = () => {
+    captcha.id = window.turnstile.render('#turnstile', {
+      sitekey: TURNSTILE,
+      action: 'frase',
+      language: 'es',
+      theme: 'light',
+      size: 'flexible',
+      callback: (token) => { captcha.token = token; },
+      'expired-callback': () => { captcha.token = ''; },
+    });
+  };
+  script.onerror = () => {
+    captcha.cargando = false;
+    script.remove();
+    mostrarError('', 'No se ha podido cargar el filtro antibots. Si usas un bloqueador, permite challenges.cloudflare.com.');
+  };
+  document.head.append(script);
+}
+
+function mostrarError(campo, texto) {
+  const enFrase = campo === 'texto';
+  $('f-texto-error').hidden = !enFrase;
+  $('f-error').hidden = enFrase || !texto;
+  $(enFrase ? 'f-texto-error' : 'f-error').textContent = texto;
+  $('f-texto').setAttribute('aria-invalid', String(enFrase));
+  if (enFrase) $('f-texto').focus();
+}
+
+const leerFormulario = () => ({
+  texto: $('f-texto').value.replace(/\s+/g, ' ').trim(),
+  autor: $('f-autor').value,
+  categoria: $('f-categoria').value,
+  nivel: Number($('f-nivel').value),
+});
+
+function ensayar() {
+  const frase = leerFormulario();
+  const quedan = 140 - $('f-texto').value.length;
+  $('f-cuenta').textContent = `Quedan ${plural(quedan, 'letra')}.`;
+  const marco = MARCOS.find((m) => m.id === marcoDe(frase.nivel));
+  $('f-nivel-texto').textContent = `Nivel ${frase.nivel}, marco de ${marco.nombre.toLowerCase()}`;
+  const cuadro = crearCuadro({ ...frase, id: 0, texto: frase.texto || 'Aquí se verá tu frase' });
+  cuadro.classList.remove('grande');
+  cuadro.querySelector('.pie-cuadro').remove();
+  $('ensayo').replaceChildren(cuadro);
+}
+
+async function enviarFrase(e) {
+  e.preventDefault();
+  const frase = leerFormulario();
+  if (frase.texto.length < 8) return mostrarError('texto', 'Escribe una frase de al menos 8 letras.');
+  if (!captcha.token) {
+    cargarCaptcha();
+    return mostrarError('', 'Falta comprobar que no eres un robot. Espera a que termine y vuelve a enviarla.');
+  }
+  mostrarError('', '');
+  $('enviar').disabled = true;
+  $('enviar').textContent = 'Enviando…';
+  try {
+    await pedir('/api/frases', { ...frase, turnstile: captcha.token });
+    $('f-texto').value = '';
+    ensayar();
+    avisar('Frase recibida. Aparecerá en la galería cuando la revisemos.');
+    $('colgar-titulo').focus({ preventScroll: true });
+  } catch (error) {
+    mostrarError(error.campo, explicar(error));
+  } finally {
+    $('enviar').disabled = false;
+    $('enviar').textContent = 'Enviar la frase';
+    captcha.token = '';
+    window.turnstile.reset(captcha.id); // cada comprobación sirve para un solo envío
+  }
+}
+
+function prepararFormulario() {
+  $('f-autor').replaceChildren(...AUTORES.map((a) => new Option(a, a)));
+  $('f-categoria').replaceChildren(...Object.keys(CATEGORIAS).map((c) => new Option(c, c)));
+  $('formulario').addEventListener('focusin', cargarCaptcha, { once: true });
+  $('formulario').addEventListener('input', ensayar);
+  $('f-texto').addEventListener('input', () => { if (!$('f-texto-error').hidden) mostrarError('', ''); });
+  $('formulario').addEventListener('submit', enviarFrase);
+  ensayar();
+}
+
 /* ---------- Utilidades ---------- */
 
 function crear(etiqueta, clase, texto) {
@@ -269,19 +405,11 @@ function crear(etiqueta, clase, texto) {
 const plural = (n, palabra) => `${n} ${palabra}${n === 1 ? '' : 's'}`;
 
 let temporizador;
-function avisar(texto, votosAnteriores) {
-  const aviso = $('aviso');
+function avisar(texto) {
   $('aviso-texto').textContent = texto;
-  $('deshacer').hidden = !votosAnteriores;
-  $('deshacer').onclick = () => deshacer(votosAnteriores);
-  aviso.classList.add('visible');
-  const cerrar = () => {
-    // No se cierra mientras alguien lo está usando.
-    if (aviso.matches(':hover, :focus-within')) temporizador = setTimeout(cerrar, 1000);
-    else aviso.classList.remove('visible');
-  };
+  $('aviso').classList.add('visible');
   clearTimeout(temporizador);
-  temporizador = setTimeout(cerrar, 5000);
+  temporizador = setTimeout(() => $('aviso').classList.remove('visible'), 6000);
 }
 
 function pintarLuces() {
@@ -308,7 +436,7 @@ async function iniciar() {
   try {
     const respuesta = await fetch('citas.json');
     if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
-    estado.citas = await respuesta.json();
+    estado.base = await respuesta.json();
   } catch (error) {
     console.error(error);
     $('destacada-texto').textContent = 'No se han podido cargar las citas.';
@@ -317,14 +445,16 @@ async function iniciar() {
       : 'Comprueba la conexión y recarga la página.';
     return;
   }
-  estado.citas.forEach((c) => { c.indice = normalizar(`${c.texto} ${c.autor} ${c.categoria}`); });
+  estado.citas = estado.base;
+  estado.citas.forEach(indexar);
 
   pintarLeyenda();
   estado.delDia = citaDelDia();
   destacar(leerUrl() ?? estado.delDia, 'Te han enviado esta cita');
   pintarFiltros();
   pintarGaleria();
-  pintarPodio();
+  prepararFormulario();
+  conectar();
 
   $('aleatoria').disabled = false;
   $('votar-destacada').disabled = false;
@@ -338,23 +468,16 @@ async function iniciar() {
     aplicarFiltros({ categoria: null, busqueda: '' });
     $('buscador').focus({ preventScroll: true });
   });
+  $('orden').addEventListener('change', (e) => aplicarFiltros({ orden: e.target.value }));
   $('ver-mas').addEventListener('click', () => {
     const antes = estado.visibles;
     estado.visibles += POR_PAGINA;
     pintarGaleria();
     $('sala').children[antes]?.querySelector('button').focus({ preventScroll: true });
   });
-  $('reiniciar').addEventListener('click', () => {
-    const antes = estado.votos;
-    estado.votos = {};
-    guardarVotos();
-    pintarVotos();
-    avisar('Votos borrados.', antes);
-    $('palmares-titulo').focus({ preventScroll: true });
-  });
   document.addEventListener('click', (e) => {
     const boton = e.target.closest('[data-votar]');
-    if (boton) cambiarVoto(Number(boton.dataset.votar), 1);
+    if (boton) alternarLike(Number(boton.dataset.votar));
   });
 }
 

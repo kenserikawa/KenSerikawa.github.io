@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>El Cuñado de la Noche</title>
-  <meta name="description" content="Cien citas de cuñadismo navideño, enmarcadas como merecen. Busca la tuya y vota la mejor frase de la cena.">
+  <meta name="description" content="Cien citas de cuñadismo navideño, enmarcadas como merecen. Busca la tuya, dale a «Me gusta» y cuelga la que se ha dicho en tu mesa.">
   <meta name="theme-color" content="#6b1220">
   <meta property="og:title" content="El Cuñado de la Noche">
   <meta property="og:description" content="Cien citas de cuñadismo navideño, enmarcadas como merecen.">
@@ -41,8 +41,9 @@
       <div class="bajo-cuadro">
         <div class="acciones">
           <button class="boton boton-principal" id="aleatoria" type="button" disabled>Sacar otra al azar</button>
-          <button class="boton" id="votar-destacada" type="button" disabled>Votar</button>
+          <button class="boton" id="votar-destacada" type="button" disabled>Me gusta</button>
           <button class="boton" id="compartir" type="button" disabled>Compartir</button>
+          <a class="enlace" id="ir-colgar" href="#colgar" hidden>Colgar la mía</a>
           <button class="enlace" id="volver" type="button" hidden>Volver a la cita del día</button>
         </div>
         <div class="leyenda">
@@ -52,16 +53,47 @@
       </div>
     </section>
 
-    <section class="palmares" aria-labelledby="palmares-titulo">
+    <section class="palmares" id="palmares" hidden aria-labelledby="palmares-titulo">
       <div class="palmares-interior">
         <div class="palmares-intro">
           <h2 id="palmares-titulo" tabindex="-1">La mejor frase de la cena</h2>
-          <p>Pasad el móvil por la mesa y que cada uno vote. El recuento se guarda en este navegador.</p>
-          <button class="enlace" id="reiniciar" type="button" hidden>Borrar todos los votos</button>
+          <p>Las tres que más gustan entre todos los que pasan por aquí.</p>
         </div>
         <ol class="podio" id="podio"></ol>
-        <p class="vacio" id="podio-vacio">Todavía no hay votos. Pulsa «Votar» en cualquier cuadro y aparecerá aquí.</p>
+        <p class="vacio" id="podio-vacio">Todavía no ha ganado nadie. Pulsa «Me gusta» en cualquier cuadro y aparecerá aquí.</p>
       </div>
+    </section>
+
+    <section class="colgar" id="colgar" hidden aria-labelledby="colgar-titulo">
+      <div class="colgar-intro">
+        <h2 id="colgar-titulo" tabindex="-1">Cuelga la tuya</h2>
+        <p>¿En tu mesa se ha dicho algo mejor? Escríbela. La revisamos antes de colgarla.</p>
+      </div>
+      <form id="formulario" novalidate>
+        <div class="campo">
+          <label for="f-texto">La frase, tal como la dijo</label>
+          <textarea id="f-texto" rows="3" maxlength="140" required aria-describedby="f-texto-ayuda f-texto-error"></textarea>
+          <p class="ayuda" id="f-texto-ayuda">Sin nombres ni datos de personas reales. <span id="f-cuenta">Quedan 140 letras.</span></p>
+          <p class="error" id="f-texto-error" hidden></p>
+        </div>
+        <div class="campo">
+          <label for="f-autor">Quién la dice</label>
+          <select id="f-autor"></select>
+        </div>
+        <div class="campo">
+          <label for="f-categoria">Categoría</label>
+          <select id="f-categoria"></select>
+        </div>
+        <div class="campo campo-ancho">
+          <label for="f-nivel">Nivel de cuñadismo</label>
+          <input type="range" id="f-nivel" min="1" max="10" value="8">
+          <output id="f-nivel-texto" for="f-nivel"></output>
+        </div>
+        <div class="campo-ancho" id="turnstile"></div>
+        <p class="error campo-ancho" id="f-error" role="alert" hidden></p>
+        <button class="boton boton-principal campo-ancho" id="enviar" type="submit">Enviar la frase</button>
+      </form>
+      <div class="ensayo" id="ensayo" aria-hidden="true"></div>
     </section>
 
     <section class="galeria" id="galeria" aria-labelledby="galeria-titulo" tabindex="-1">
@@ -78,6 +110,9 @@
 
       <div class="resultado">
         <p id="recuento" role="status"></p>
+        <label class="orden" id="orden-caja" hidden>Ordenar por
+          <select id="orden"><option value="">más nuevas</option><option value="gustan">más me gusta</option></select>
+        </label>
         <button class="enlace" id="limpiar" type="button" hidden>Quitar filtros</button>
       </div>
       <div class="sala" id="sala"></div>
@@ -86,25 +121,24 @@
   </main>
 
   <footer class="pie">
-    <p>Las frases son inventadas. El parecido con tu cuñado, no.</p>
+    <p>Las frases de la colección son inventadas. El parecido con tu cuñado, no.</p>
+    <p id="privacidad" hidden>Sin registro ni publicidad. Tus «Me gusta» se guardan con un número al azar, sin tu nombre. El formulario usa Cloudflare Turnstile para frenar a los robots.</p>
   </footer>
 
   <p class="oculto" id="anuncio" role="status"></p>
-  <div class="aviso" id="aviso">
-    <span id="aviso-texto" role="status"></span>
-    <button class="enlace" id="deshacer" type="button" hidden>Deshacer</button>
-  </div>
+  <div class="aviso" id="aviso"><span id="aviso-texto" role="status"></span></div>
 
   <template id="plantilla-cuadro">
     <article class="cuadro">
       <div class="marco"><blockquote class="lienzo"><p></p><footer class="firma"></footer></blockquote></div>
       <div class="pie-cuadro">
         <p class="ficha"></p>
-        <button class="boton votar" type="button">Votar</button>
+        <button class="boton votar" type="button">Me gusta</button>
       </div>
     </article>
   </template>
 
+  <script src="config.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>
