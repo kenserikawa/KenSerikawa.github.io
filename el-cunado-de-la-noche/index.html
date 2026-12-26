@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Solo se ejecuta código propio y el filtro antibots. Si cambia la dirección de config.js, cámbiala también en connect-src. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://cunado-de-la-noche.el-cunado-de-la-noche-servidor.workers.dev; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>El Cuñado de la Noche: frases de cuñado para la cena de Navidad</title>
   <meta name="description" content="Frases de cuñado para sobrevivir a la cena de Navidad. Saca una al azar, vota cuánto cuñadismo tiene, dale un corazón y cuelga la que se ha dicho en tu mesa.">
   <meta name="application-name" content="El Cuñado de la Noche">
@@ -53,6 +56,7 @@
           <button class="boton boton-principal" id="aleatoria" type="button" disabled>Sacar otra al azar</button>
           <button class="corazon" id="votar-destacada" type="button" disabled></button>
           <button class="icono" id="compartir" type="button" aria-label="Compartir" title="Compartir" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.300 10.700l7.400-4.300M8.300 13.300l7.400 4.300"/><circle cx="18" cy="5" r="2.900"/><circle cx="6" cy="12" r="2.900"/><circle cx="18" cy="19" r="2.900"/></svg></button>
+          <button class="icono reportar" id="reportar-destacada" type="button" title="Reportar" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4.500h11.500l-2.500 4 2.500 4H6"/></svg></button>
           <a class="enlace" id="ir-colgar" href="#colgar" hidden>Colgar mi frase</a>
         </div>
       </div>
@@ -123,7 +127,7 @@
 
   <footer class="pie">
     <p>Las frases de la casa son inventadas; las demás las manda la gente. El parecido con tu cuñado no es casualidad.</p>
-    <p id="privacidad" hidden>Sin registro ni publicidad. Tus corazones y votos se guardan con un número al azar, sin tu nombre. El formulario usa Cloudflare Turnstile para frenar a los robots.</p>
+    <p id="privacidad" hidden>Sin registro ni publicidad. Tus corazones, votos y reportes se guardan con un número al azar, sin tu nombre. El formulario usa Cloudflare Turnstile para frenar a los robots.</p>
   </footer>
 
   <p class="oculto" id="anuncio" role="status"></p>
@@ -135,11 +139,21 @@
     <p class="segun" id="selector-segun"></p>
   </div>
 
+  <div class="selector caja-reporte" id="caja-reporte" popover role="dialog" aria-labelledby="reporte-titulo" aria-describedby="reporte-texto">
+    <p id="reporte-titulo">¿Reportar esta frase?</p>
+    <p id="reporte-texto">Hazlo si insulta o señala a alguien. Dejarás de verla y, si la reportan tres personas, se esconde para todos hasta que la revisemos.</p>
+    <div class="botones">
+      <button class="boton boton-reportar" id="reporte-si" type="button">Reportar</button>
+      <button class="boton" id="reporte-no" type="button">Cancelar</button>
+    </div>
+  </div>
+
   <template id="plantilla-cuadro">
     <article class="cuadro">
       <div class="marco"><blockquote class="lienzo"><p></p><footer class="firma"></footer></blockquote><button class="abrir-nivel" type="button" aria-haspopup="dialog"></button></div>
       <div class="pie-cuadro">
         <p class="ficha"></p>
+        <button class="icono reportar" type="button" title="Reportar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4.500h11.500l-2.500 4 2.500 4H6"/></svg></button>
         <button class="corazon votar" type="button"></button>
       </div>
     </article>

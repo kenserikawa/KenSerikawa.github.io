@@ -91,7 +91,7 @@ button, input { font: inherit; color: inherit; }
   line-height: 1.24;
   text-wrap: balance;
 }
-.lienzo p { overflow-wrap: break-word; }
+.lienzo p { overflow-wrap: anywhere; }
 .lienzo p { text-indent: -.36em; padding-left: .36em; }
 .firma { justify-self: end; color: var(--oro-claro); font: 700 max(1.2rem, .62em)/1.2 var(--texto); text-align: right; }
 .firma:not(:empty)::before { content: "— " / ""; }
@@ -173,6 +173,14 @@ a.enlace { color: inherit; }
   min-width: 48px; min-height: 48px; padding: 0 .5rem; border: 0; border-radius: 3px;
   background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
+.pie-cuadro .ficha { margin-right: auto; }
+.pie-cuadro .reportar svg { width: 22px; height: 22px; opacity: .75; }
+.pie-cuadro .reportar:hover svg { opacity: 1; }
+.caja-reporte { width: min(24rem, calc(100vw - 24px)); }
+.caja-reporte .botones { display: flex; gap: .6rem; margin-top: 1rem; }
+.caja-reporte .boton { flex: 1; }
+.caja-reporte .boton:hover { background: rgb(35 3 9 / .1); }
+.caja-reporte .boton-reportar, .caja-reporte .boton-reportar:hover { border-color: var(--pared); background: var(--pared); color: var(--mantel); }
 .pie-cuadro .corazon { justify-content: flex-end; padding-right: 0; }
 .latido { position: relative; display: grid; width: 30px; height: 30px; transition: scale .15s; }
 .corazon:hover .latido { scale: 1.1; }
@@ -262,7 +270,7 @@ a.enlace { color: inherit; }
 .cuadro .lienzo { min-height: 9rem; font-size: 1.35rem; }
 .cuadro.corta .lienzo { min-height: 12rem; font-size: 1.8rem; line-height: 1.16; }
 .pie-cuadro .ficha { line-height: 1.2; }
-.pie-cuadro { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1rem; }
+.pie-cuadro { display: flex; align-items: center; justify-content: space-between; gap: .25rem; margin-top: 1rem; }
 .cuadro.doble { grid-column: span 2; }
 .cuadro.grande .lienzo { padding: 2rem 2.25rem; font-size: 1.9rem; line-height: 1.16; }
 .ver-mas { display: block; margin: 0 auto; padding-inline: 2rem; }

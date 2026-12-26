@@ -2,6 +2,7 @@ const { api: API, turnstile: TURNSTILE } = window.CUNADO;
 const CLAVE_GUSTAN = 'cunado-de-la-noche:me-gusta';
 const CLAVE_MARCOS = 'cunado-de-la-noche:marcos';
 const CLAVE_VISITANTE = 'cunado-de-la-noche:visitante';
+const CLAVE_REPORTADAS = 'cunado-de-la-noche:reportadas';
 const POR_PAGINA = 24;
 const CATEGORIAS = {
   'Comida': 'comida',
@@ -47,6 +48,7 @@ const estado = {
   base: [], citas: [], delDia: null, destacada: null,
   categoria: null, busqueda: '', orden: '', visibles: POR_PAGINA,
   conectado: false, likes: {}, gustan: new Set(leer(CLAVE_GUSTAN, [])), enviando: new Set(),
+  reportadas: new Set(leer(CLAVE_REPORTADAS, [])),
   niveles: {}, misMarcos: leer(CLAVE_MARCOS, {}), enviandoMarco: new Set(),
 };
 
@@ -87,10 +89,11 @@ const explicar = (error) => (error.deServidor ? error.message : 'No hay conexió
 async function conectar() {
   if (!API) return;
   try {
-    const { frases, likes, niveles = {} } = await pedir('/api/frases');
+    const { frases, likes, niveles = {}, ocultas = [] } = await pedir('/api/frases');
     estado.likes = likes;
     estado.niveles = niveles;
-    estado.citas = [...frases, ...estado.base];
+    const fuera = new Set([...ocultas, ...estado.reportadas]);
+    estado.citas = [...frases, ...estado.base].filter((c) => !fuera.has(c.id));
     estado.citas.forEach(indexar);
     estado.conectado = true;
   } catch (error) {
@@ -100,7 +103,9 @@ async function conectar() {
   for (const id of ['palmares', 'colgar', 'ir-colgar', 'orden-caja', 'privacidad', 'votar-destacada', 'como-votar']) $(id).hidden = false;
   const pedida = Number(new URLSearchParams(location.search).get('cita'));
   const enviada = pedida > estado.base.length && estado.citas.find((c) => c.id === pedida);
-  destacar(enviada || estado.destacada, enviada ? 'Te han enviado esta cita' : $('destacada-titulo').textContent);
+  if (!estado.citas.includes(estado.delDia)) estado.delDia = citaDelDia(estado.citas.filter((c) => estado.base.includes(c)));
+  if (enviada) destacar(enviada, 'Te han enviado esta cita');
+  else destacar(estado.citas.includes(estado.destacada) ? estado.destacada : estado.delDia, $('destacada-titulo').textContent);
   pintarGaleria();
   pintarLikes();
 }
@@ -269,7 +274,12 @@ const selector = { cita: null };
 function abrirSelector(boton) {
   selector.cita = citaDe(Number(boton.dataset.nivelDe));
   pintarOpciones($('selector-opciones'), $('selector-segun'), selector.cita);
-  const caja = $('selector');
+  colocar($('selector'), boton);
+  ($('selector-opciones').querySelector('[aria-pressed="true"]') ?? $('selector-opciones').querySelector('.opcion')).focus({ preventScroll: true });
+}
+
+/** Abre una ventanita junto a su botón, sin salirse de la pantalla. */
+function colocar(caja, boton) {
   caja.showPopover();
   const b = boton.getBoundingClientRect();
   const c = { width: caja.offsetWidth, height: caja.offsetHeight }; // sin contar la animación de entrada
@@ -280,7 +290,44 @@ function abrirSelector(boton) {
   const cabeAbajo = abajo + c.height + 8 <= innerHeight;
   const enPortada = boton.parentElement.id === 'marco'; // ahí, por arriba taparía el título
   caja.style.top = `${arriba > 8 && !(enPortada && cabeAbajo) ? arriba : Math.min(abajo, innerHeight - c.height - 8)}px`;
-  ($('selector-opciones').querySelector('[aria-pressed="true"]') ?? $('selector-opciones').querySelector('.opcion')).focus({ preventScroll: true });
+}
+
+/* ---------- Reportar ---------- */
+
+function pintarBotonReportar(boton, cita) {
+  boton.hidden = !estado.conectado || !HTMLElement.prototype.showPopover;
+  boton.dataset.reportar = cita.id;
+  boton.setAttribute('aria-label', `Reportar: ${cita.texto}`);
+}
+
+let porReportar = null;
+function preguntarReporte(boton) {
+  porReportar = Number(boton.dataset.reportar);
+  colocar($('caja-reporte'), boton);
+  $('reporte-no').focus({ preventScroll: true });
+}
+
+async function reportar() {
+  const id = porReportar;
+  $('reporte-si').disabled = true;
+  try {
+    await pedir('/api/reportes', { id, visitante: idVisitante() });
+  } catch (error) {
+    avisar(explicar(error));
+    return;
+  } finally {
+    $('reporte-si').disabled = false;
+    $('caja-reporte').hidePopover();
+  }
+  estado.reportadas.add(id);
+  guardar(CLAVE_REPORTADAS, [...estado.reportadas]);
+  const cita = citaDe(id);
+  estado.citas = estado.citas.filter((c) => c !== cita);
+  if (cita === estado.delDia) estado.delDia = citaDelDia(estado.citas.filter((c) => estado.base.includes(c)));
+  if (cita === estado.destacada) destacar(estado.delDia);
+  pintarGaleria();
+  pintarLikes();
+  avisar('Gracias. Ya no verás esa frase.');
 }
 
 function animarMarco(marco, sube) {
@@ -472,11 +519,11 @@ function crearEscarapela() {
 
 /* ---------- Cita destacada ---------- */
 
-function citaDelDia() {
+function citaDelDia(citas = estado.base) {
   const hoy = new Date();
   const dia = Math.floor(Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()) / 86400000);
   // 37 es primo: mientras el total no sea múltiplo de 37, recorre todas las citas sin repetir y salta de categoría cada día.
-  return estado.base[(dia * 37) % estado.base.length];
+  return citas[(dia * 37) % citas.length];
 }
 
 function destacar(cita, titulo) {
@@ -491,6 +538,7 @@ function destacar(cita, titulo) {
   pintarBotonNivel($('marco').querySelector('.abrir-nivel'), cita);
   $('votar-destacada').dataset.votar = cita.id;
   pintarBotonLike($('votar-destacada'));
+  pintarBotonReportar($('reportar-destacada'), cita);
   $('volver').hidden = esDelDia;
 }
 
@@ -552,6 +600,7 @@ function crearCuadro(cita) {
   boton.dataset.votar = cita.id;
   pintarBotonLike(boton);
   pintarBotonNivel(cuadro.querySelector('.abrir-nivel'), cita);
+  pintarBotonReportar(cuadro.querySelector('.reportar'), cita);
   return cuadro;
 }
 
@@ -811,9 +860,11 @@ async function iniciar() {
     aplicarFiltros({ categoria: null, busqueda: '' });
     $('buscador').focus({ preventScroll: true });
   });
-  addEventListener('pointerdown', () => { selectorAbierto = !!HTMLElement.prototype.showPopover && $('selector').matches(':popover-open'); }, true);
-  if (HTMLElement.prototype.showPopover) addEventListener('scroll', () => $('selector').hidePopover(), { passive: true });
-  else $('selector').hidden = true;
+  addEventListener('pointerdown', () => { selectorAbierto = !!HTMLElement.prototype.showPopover && [$('selector'), $('caja-reporte')].some((c) => c.matches(':popover-open')); }, true);
+  if (HTMLElement.prototype.showPopover) addEventListener('scroll', () => { $('selector').hidePopover(); $('caja-reporte').hidePopover(); }, { passive: true });
+  else $('selector').hidden = $('caja-reporte').hidden = true;
+  $('reporte-si').addEventListener('click', reportar);
+  $('reporte-no').addEventListener('click', () => $('caja-reporte').hidePopover());
   $('selector').addEventListener('toggle', (e) => { if (e.newState === 'closed') selector.cita = null; });
   $('orden').addEventListener('change', (e) => aplicarFiltros({ orden: e.target.value }));
   $('ver-mas').addEventListener('click', () => {
@@ -825,6 +876,8 @@ async function iniciar() {
   document.addEventListener('click', (e) => {
     const boton = e.target.closest('[data-votar]');
     if (boton) alternarLike(Number(boton.dataset.votar));
+    const bandera = e.target.closest('[data-reportar]');
+    if (bandera) preguntarReporte(bandera);
     const opcion = e.target.closest('[data-elegir]');
     if (opcion) {
       if (!sinMovimiento.matches) opcion.querySelector('.marco').animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.3)', offset: .5 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
