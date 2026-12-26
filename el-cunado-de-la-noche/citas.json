@@ -1,702 +1,154 @@
 [
-  {
-    "id": 1,
-    "texto": "¿Gambas congeladas? Yo tengo un contacto en la lonja que me las pasa vivas.",
-    "autor": "El cuñado",
-    "categoria": "Comida",
-    "nivel": 9
-  },
-  {
-    "id": 2,
-    "texto": "Este vino lo compro yo directamente en la bodega, por la mitad de lo que te cobran a ti.",
-    "autor": "El cuñado",
-    "categoria": "Vino y copas",
-    "nivel": 9
-  },
-  {
-    "id": 3,
-    "texto": "¿Alquilado todavía? Estás tirando el dinero, te lo digo yo.",
-    "autor": "El cuñado",
-    "categoria": "Dinero y pisos",
-    "nivel": 10
-  },
-  {
-    "id": 4,
-    "texto": "¿Has venido por la nacional? Por la comarcal te ahorras doce minutos.",
-    "autor": "El cuñado",
-    "categoria": "Coche y carretera",
-    "nivel": 9
-  },
-  {
-    "id": 5,
-    "texto": "¿Ese móvil te has comprado? Con el mío, por la mitad, haces lo mismo.",
-    "autor": "El cuñado",
-    "categoria": "Tecnología",
-    "nivel": 9
-  },
-  {
-    "id": 6,
-    "texto": "¿Y el novio para cuándo?",
-    "autor": "La tía",
-    "categoria": "Familia",
-    "nivel": 8
-  },
-  {
-    "id": 7,
-    "texto": "Este año toca. Lo he soñado, y yo cuando sueño un número, ojo.",
-    "autor": "El tío",
-    "categoria": "Lotería",
-    "nivel": 7
-  },
-  {
-    "id": 8,
-    "texto": "Eso es de estar todo el día con el aire acondicionado.",
-    "autor": "La suegra",
-    "categoria": "Salud",
-    "nivel": 6
-  },
-  {
-    "id": 9,
-    "texto": "Eso no es jamón ibérico. Déjame ver la pezuña y te digo hasta el nombre del cerdo.",
-    "autor": "El cuñado",
-    "categoria": "Comida",
-    "nivel": 10
-  },
-  {
-    "id": 10,
-    "texto": "Nota la madera. ¿No notas la madera? Es que hay que tener paladar.",
-    "autor": "El cuñado",
-    "categoria": "Vino y copas",
-    "nivel": 10
-  },
-  {
-    "id": 11,
-    "texto": "Yo compré el piso en el noventa y seis y ahora vale cinco veces más. Visión, se llama.",
-    "autor": "El suegro",
-    "categoria": "Dinero y pisos",
-    "nivel": 9
-  },
-  {
-    "id": 12,
-    "texto": "Yo de Madrid a Valencia, dos horas y media. Y parando.",
-    "autor": "El cuñado",
-    "categoria": "Coche y carretera",
-    "nivel": 10
-  },
-  {
-    "id": 13,
-    "texto": "Eso de la inteligencia artificial lo hacía yo con un Excel en el dos mil tres.",
-    "autor": "El cuñado",
-    "categoria": "Tecnología",
-    "nivel": 10
-  },
-  {
-    "id": 14,
-    "texto": "¿Y el niño para cuándo? Mira que se te pasa el arroz.",
-    "autor": "La tía",
-    "categoria": "Familia",
-    "nivel": 10
-  },
-  {
-    "id": 15,
-    "texto": "Lo importante es que haya salud. Pero el Gordo tampoco estorba.",
-    "autor": "La tía",
-    "categoria": "Lotería",
-    "nivel": 4
-  },
-  {
-    "id": 16,
-    "texto": "Los médicos no tienen ni idea. A mí me lo curó un señor de Cuenca con las manos.",
-    "autor": "El tío",
-    "categoria": "Salud",
-    "nivel": 10
-  },
-  {
-    "id": 17,
-    "texto": "El jamón se corta así. Quita, quita, que te vas a llevar un dedo.",
-    "autor": "El suegro",
-    "categoria": "Comida",
-    "nivel": 8
-  },
-  {
-    "id": 18,
-    "texto": "El cava catalán y el champán son lo mismo. Pagas la etiqueta.",
-    "autor": "El suegro",
-    "categoria": "Vino y copas",
-    "nivel": 7
-  },
-  {
-    "id": 19,
-    "texto": "¿Cuánto te ha costado? Uy. Te han engañado.",
-    "autor": "El cuñado",
-    "categoria": "Dinero y pisos",
-    "nivel": 9
-  },
-  {
-    "id": 20,
-    "texto": "Donde esté un buen diésel, que se quiten los eléctricos.",
-    "autor": "El suegro",
-    "categoria": "Coche y carretera",
-    "nivel": 8
-  },
-  {
-    "id": 21,
-    "texto": "Tú que eres informático, mírame la impresora, que será un momento.",
-    "autor": "El suegro",
-    "categoria": "Tecnología",
-    "nivel": 8
-  },
-  {
-    "id": 22,
-    "texto": "Yo no digo nada, pero luego no digáis que no lo dije.",
-    "autor": "La suegra",
-    "categoria": "Familia",
-    "nivel": 8
-  },
-  {
-    "id": 23,
-    "texto": "El trece sale más. Es pura estadística, míralo si quieres.",
-    "autor": "El cuñado",
-    "categoria": "Lotería",
-    "nivel": 9
-  },
-  {
-    "id": 24,
-    "texto": "Yo no me he puesto malo en la vida. La clave es el ajo en ayunas.",
-    "autor": "El abuelo",
-    "categoria": "Salud",
-    "nivel": 8
-  },
-  {
-    "id": 25,
-    "texto": "El cordero está bueno, pero le ha faltado un puntito de horno.",
-    "autor": "La suegra",
-    "categoria": "Comida",
-    "nivel": 7
-  },
-  {
-    "id": 26,
-    "texto": "Trae, que abro yo la botella, que tú la vas a liar.",
-    "autor": "El cuñado",
-    "categoria": "Vino y copas",
-    "nivel": 7
-  },
-  {
-    "id": 27,
-    "texto": "Haberme avisado, que conozco a uno que te lo dejaba a mitad de precio.",
-    "autor": "El cuñado",
-    "categoria": "Dinero y pisos",
-    "nivel": 10
-  },
-  {
-    "id": 28,
-    "texto": "Ese ruido es la correa. Te lo digo yo, que lo oigo desde aquí.",
-    "autor": "El cuñado",
-    "categoria": "Coche y carretera",
-    "nivel": 9
-  },
-  {
-    "id": 29,
-    "texto": "El móvil nos escucha. El otro día hablé de una freidora y me salió una freidora.",
-    "autor": "El tío",
-    "categoria": "Tecnología",
-    "nivel": 7
-  },
-  {
-    "id": 30,
-    "texto": "A mí me da igual, pero tu hermana lo hace de otra manera.",
-    "autor": "La suegra",
-    "categoria": "Familia",
-    "nivel": 7
-  },
-  {
-    "id": 31,
-    "texto": "Si me toca, mañana no me ve el pelo ni el jefe ni ninguno de vosotros.",
-    "autor": "El tío",
-    "categoria": "Lotería",
-    "nivel": 6
-  },
-  {
-    "id": 32,
-    "texto": "El gimnasio es tirar el dinero. Vente a mi huerto y verás qué abdominales.",
-    "autor": "El suegro",
-    "categoria": "Salud",
-    "nivel": 9
-  },
-  {
-    "id": 33,
-    "texto": "Yo el marisco lo compro en noviembre y lo congelo. Me ahorro un dineral.",
-    "autor": "El tío",
-    "categoria": "Comida",
-    "nivel": 7
-  },
-  {
-    "id": 34,
-    "texto": "Un vinito al día lo recomiendan los médicos. Los míos, por lo menos.",
-    "autor": "El abuelo",
-    "categoria": "Vino y copas",
-    "nivel": 6
-  },
-  {
-    "id": 35,
-    "texto": "Los jóvenes no compran casa porque se lo gastan todo en aguacates.",
-    "autor": "El suegro",
-    "categoria": "Dinero y pisos",
-    "nivel": 9
-  },
-  {
-    "id": 36,
-    "texto": "El GPS no tiene ni idea. Tú sigue recto, que yo conozco esto.",
-    "autor": "El tío",
-    "categoria": "Coche y carretera",
-    "nivel": 8
-  },
-  {
-    "id": 37,
-    "texto": "Yo no pago ninguna plataforma. Tengo un aparatito que lo coge todo.",
-    "autor": "El cuñado",
-    "categoria": "Tecnología",
-    "nivel": 10
-  },
-  {
-    "id": 38,
-    "texto": "Yo no soy de meterme en la vida de nadie, pero te estás equivocando.",
-    "autor": "La cuñada",
-    "categoria": "Familia",
-    "nivel": 9
-  },
-  {
-    "id": 39,
-    "texto": "Yo no juego, eso es un impuesto a los que no saben matemáticas. ¿Qué número lleváis?",
-    "autor": "El cuñado",
-    "categoria": "Lotería",
-    "nivel": 10
-  },
-  {
-    "id": 40,
-    "texto": "Un poco de frío no mata a nadie. Yo voy en manga corta todo el año.",
-    "autor": "El cuñado",
-    "categoria": "Salud",
-    "nivel": 8
-  },
-  {
-    "id": 41,
-    "texto": "Los del restaurante ese con estrella no saben hacer unas croquetas como las mías.",
-    "autor": "La suegra",
-    "categoria": "Comida",
-    "nivel": 6
-  },
-  {
-    "id": 42,
-    "texto": "El gin-tonic, sin ensalada. Ginebra, tónica y punto.",
-    "autor": "El tío",
-    "categoria": "Vino y copas",
-    "nivel": 7
-  },
-  {
-    "id": 43,
-    "texto": "Si hubieras metido mil euros en bitcoin cuando te lo dije, hoy pagabas tú la cena.",
-    "autor": "El primo",
-    "categoria": "Dinero y pisos",
-    "nivel": 10
-  },
-  {
-    "id": 44,
-    "texto": "Al concesionario no lo lleves. Tengo un mecánico de confianza que es un artista.",
-    "autor": "El cuñado",
-    "categoria": "Coche y carretera",
-    "nivel": 9
-  },
-  {
-    "id": 45,
-    "texto": "Eso se arregla apagando y encendiendo. Son ochenta euros.",
-    "autor": "El primo",
-    "categoria": "Tecnología",
-    "nivel": 7
-  },
-  {
-    "id": 46,
-    "texto": "Eso a ese niño se le quita con dos semanas en el pueblo.",
-    "autor": "El abuelo",
-    "categoria": "Familia",
-    "nivel": 8
-  },
-  {
-    "id": 47,
-    "texto": "Lo primero es tapar agujeros. Lo segundo, un barco.",
-    "autor": "El primo",
-    "categoria": "Lotería",
-    "nivel": 7
-  },
-  {
-    "id": 48,
-    "texto": "El dos de enero empiezo la dieta. Pásame el roscón.",
-    "autor": "La cuñada",
-    "categoria": "Salud",
-    "nivel": 5
-  },
-  {
-    "id": 49,
-    "texto": "La cabeza de la gamba se chupa. El que no la chupa no sabe comer.",
-    "autor": "El tío",
-    "categoria": "Comida",
-    "nivel": 8
-  },
-  {
-    "id": 50,
-    "texto": "Este orujo lo hace un amigo mío. No lleva etiqueta porque no le hace falta.",
-    "autor": "El tío",
-    "categoria": "Vino y copas",
-    "nivel": 9
-  },
-  {
-    "id": 51,
-    "texto": "Yo con tu edad ya tenía piso, coche y dos hijos.",
-    "autor": "El suegro",
-    "categoria": "Dinero y pisos",
-    "nivel": 8
-  },
-  {
-    "id": 52,
-    "texto": "Mi coche tiene cuatrocientos mil kilómetros y solo le he cambiado el aceite.",
-    "autor": "El tío",
-    "categoria": "Coche y carretera",
-    "nivel": 8
-  },
-  {
-    "id": 53,
-    "texto": "Te he mandado un vídeo por WhatsApp. ¿No lo has visto? Pues ponlo ahora, que lo vea todo el mundo.",
-    "autor": "El tío",
-    "categoria": "Tecnología",
-    "nivel": 9
-  },
-  {
-    "id": 54,
-    "texto": "Sentaos ya, que se enfría. Yo como luego, de pie, en la cocina.",
-    "autor": "La suegra",
-    "categoria": "Familia",
-    "nivel": 5
-  },
-  {
-    "id": 55,
-    "texto": "Me quedé a un número. Bueno, a uno en cada cifra.",
-    "autor": "El tío",
-    "categoria": "Lotería",
-    "nivel": 8
-  },
-  {
-    "id": 56,
-    "texto": "¿Alergia? Eso en mis tiempos no existía.",
-    "autor": "El abuelo",
-    "categoria": "Salud",
-    "nivel": 9
-  },
-  {
-    "id": 57,
-    "texto": "¿Vegetariana? Bueno, pero jamoncito sí comerás.",
-    "autor": "La tía",
-    "categoria": "Comida",
-    "nivel": 9
-  },
-  {
-    "id": 58,
-    "texto": "Hay que dejarlo respirar. El vino, digo, no a tu madre.",
-    "autor": "El suegro",
-    "categoria": "Vino y copas",
-    "nivel": 8
-  },
-  {
-    "id": 59,
-    "texto": "Hazte funcionario. Mira tu primo, a las tres en casa.",
-    "autor": "La tía",
-    "categoria": "Dinero y pisos",
-    "nivel": 7
-  },
-  {
-    "id": 60,
-    "texto": "Ahí cabe. Gira, gira, gira. Bueno, eso con un poco de pulimento se va.",
-    "autor": "El cuñado",
-    "categoria": "Coche y carretera",
-    "nivel": 9
-  },
-  {
-    "id": 61,
-    "texto": "Tanto móvil, tanto móvil. Antes en la mesa se hablaba.",
-    "autor": "El abuelo",
-    "categoria": "Tecnología",
-    "nivel": 5
-  },
-  {
-    "id": 62,
-    "texto": "El año que viene lo hacemos en un restaurante. Lo digo en serio.",
-    "autor": "La cuñada",
-    "categoria": "Familia",
-    "nivel": 4
-  },
-  {
-    "id": 63,
-    "texto": "Compra en Doña Manolita, que ahí toca siempre.",
-    "autor": "La tía",
-    "categoria": "Lotería",
-    "nivel": 6
-  },
-  {
-    "id": 64,
-    "texto": "Tú lo que tienes es estrés. Vete al campo y se te pasa la hernia.",
-    "autor": "La tía",
-    "categoria": "Salud",
-    "nivel": 8
-  },
-  {
-    "id": 65,
-    "texto": "El turrón bueno es el duro. El de chocolate es para los niños.",
-    "autor": "El abuelo",
-    "categoria": "Comida",
-    "nivel": 5
-  },
-  {
-    "id": 66,
-    "texto": "La cerveza se tira en dos tiempos. Mira y aprende.",
-    "autor": "El primo",
-    "categoria": "Vino y copas",
-    "nivel": 8
-  },
-  {
-    "id": 67,
-    "texto": "El dinero, en ladrillo. El ladrillo nunca baja.",
-    "autor": "El suegro",
-    "categoria": "Dinero y pisos",
-    "nivel": 9
-  },
-  {
-    "id": 68,
-    "texto": "Los alemanes, para los coches. Lo demás son juguetes.",
-    "autor": "El suegro",
-    "categoria": "Coche y carretera",
-    "nivel": 8
-  },
-  {
-    "id": 69,
-    "texto": "La tele la compré en una web alemana. Aquí os toman el pelo.",
-    "autor": "El cuñado",
-    "categoria": "Tecnología",
-    "nivel": 9
-  },
-  {
-    "id": 70,
-    "texto": "Este año nada de regalos, ¿eh? Bueno, yo he traído un detallito para todos.",
-    "autor": "La cuñada",
-    "categoria": "Familia",
-    "nivel": 7
-  },
-  {
-    "id": 71,
-    "texto": "Si toca, tú no digas nada, que Hacienda está escuchando.",
-    "autor": "El suegro",
-    "categoria": "Lotería",
-    "nivel": 8
-  },
-  {
-    "id": 72,
-    "texto": "Yo corrí una maratón sin entrenar. Es todo cabeza.",
-    "autor": "El cuñado",
-    "categoria": "Salud",
-    "nivel": 10
-  },
-  {
-    "id": 73,
-    "texto": "Yo la paella la hago con leña de naranjo. Lo demás es arroz con cosas.",
-    "autor": "El cuñado",
-    "categoria": "Comida",
-    "nivel": 9
-  },
-  {
-    "id": 74,
-    "texto": "Yo controlo. Llevo cuatro y estoy como una rosa.",
-    "autor": "El tío",
-    "categoria": "Vino y copas",
-    "nivel": 8
-  },
-  {
-    "id": 75,
-    "texto": "Eso lo desgravas. Tú hazme caso y ponlo todo a nombre de la empresa.",
-    "autor": "El cuñado",
-    "categoria": "Dinero y pisos",
-    "nivel": 9
-  },
-  {
-    "id": 76,
-    "texto": "Los radares los ponen para recaudar. Yo es que conduzco mejor rápido.",
-    "autor": "El tío",
-    "categoria": "Coche y carretera",
-    "nivel": 9
-  },
-  {
-    "id": 77,
-    "texto": "Quieto todo el mundo, que la foto la hago yo, que tengo ciento ocho megapíxeles.",
-    "autor": "El primo",
-    "categoria": "Tecnología",
-    "nivel": 8
-  },
-  {
-    "id": 78,
-    "texto": "De política no se habla en la mesa. Solo voy a decir una cosa.",
-    "autor": "El suegro",
-    "categoria": "Familia",
-    "nivel": 10
-  },
-  {
-    "id": 79,
-    "texto": "Yo con cuatrocientos mil euros sabría qué hacer. Tú te los fundías en un mes.",
-    "autor": "El cuñado",
-    "categoria": "Lotería",
-    "nivel": 9
-  },
-  {
-    "id": 80,
-    "texto": "El azúcar es veneno, lo vi en un documental. ¿Queda mazapán?",
-    "autor": "El primo",
-    "categoria": "Salud",
-    "nivel": 8
-  },
-  {
-    "id": 81,
-    "texto": "Come más, que te has quedado en nada.",
-    "autor": "La suegra",
-    "categoria": "Comida",
-    "nivel": 4
-  },
-  {
-    "id": 82,
-    "texto": "Con hielo, el vino. Total, luego en el estómago se junta todo.",
-    "autor": "El abuelo",
-    "categoria": "Vino y copas",
-    "nivel": 6
-  },
-  {
-    "id": 83,
-    "texto": "A mí Hacienda no me pilla porque me lo sé todo.",
-    "autor": "El tío",
-    "categoria": "Dinero y pisos",
-    "nivel": 8
-  },
-  {
-    "id": 84,
-    "texto": "Salid ya, que luego hay caravana.",
-    "autor": "El abuelo",
-    "categoria": "Coche y carretera",
-    "nivel": 4
-  },
-  {
-    "id": 85,
-    "texto": "Yo tengo la misma contraseña para todo y nunca me ha pasado nada.",
-    "autor": "La tía",
-    "categoria": "Tecnología",
-    "nivel": 8
-  },
-  {
-    "id": 86,
-    "texto": "Yo por tu hermana mato, pero esa mudanza me pilla fatal de la espalda.",
-    "autor": "El cuñado",
-    "categoria": "Familia",
-    "nivel": 8
-  },
-  {
-    "id": 87,
-    "texto": "El décimo compartido se apunta en un papel, que en esta familia nos conocemos.",
-    "autor": "La suegra",
-    "categoria": "Lotería",
-    "nivel": 7
-  },
-  {
-    "id": 88,
-    "texto": "Ponte un calcetín con cebolla y mañana estás nuevo.",
-    "autor": "La tía",
-    "categoria": "Salud",
-    "nivel": 7
-  },
-  {
-    "id": 89,
-    "texto": "Esto en mi pueblo te lo ponen de tapa y gratis.",
-    "autor": "El tío",
-    "categoria": "Comida",
-    "nivel": 8
-  },
-  {
-    "id": 90,
-    "texto": "Para la resaca, lo mejor es seguir bebiendo. Está demostrado.",
-    "autor": "El primo",
-    "categoria": "Vino y copas",
-    "nivel": 9
-  },
-  {
-    "id": 91,
-    "texto": "Yo esa reforma te la hago en dos fines de semana y con lo que sobre, barbacoa.",
-    "autor": "El cuñado",
-    "categoria": "Dinero y pisos",
-    "nivel": 10
-  },
-  {
-    "id": 92,
-    "texto": "¿Automático? Eso no es conducir, eso es que te lleven.",
-    "autor": "El primo",
-    "categoria": "Coche y carretera",
-    "nivel": 8
-  },
-  {
-    "id": 93,
-    "texto": "Mi sobrino te hace la página web en una tarde por cincuenta euros.",
-    "autor": "El tío",
-    "categoria": "Tecnología",
-    "nivel": 10
-  },
-  {
-    "id": 94,
-    "texto": "¿Ya os vais? Si solo son las dos de la mañana y no he contado lo de la mili.",
-    "autor": "El abuelo",
-    "categoria": "Familia",
-    "nivel": 6
-  },
-  {
-    "id": 95,
-    "texto": "Nos ha tocado la pedrea. Descontando lo jugado, solo perdemos ciento ochenta euros.",
-    "autor": "El abuelo",
-    "categoria": "Lotería",
-    "nivel": 5
-  },
-  {
-    "id": 96,
-    "texto": "Yo duermo cuatro horas y rindo más que todos vosotros juntos.",
-    "autor": "El cuñado",
-    "categoria": "Salud",
-    "nivel": 9
-  },
-  {
-    "id": 97,
-    "texto": "La tortilla, con cebolla. Y no hay más que hablar.",
-    "autor": "El primo",
-    "categoria": "Comida",
-    "nivel": 6
-  },
-  {
-    "id": 98,
-    "texto": "En las rebajas de enero lo tienes a la mitad, pero tú sabrás.",
-    "autor": "La cuñada",
-    "categoria": "Dinero y pisos",
-    "nivel": 6
-  },
-  {
-    "id": 99,
-    "texto": "Yo a tu edad ya trabajaba, estudiaba y cuidaba de seis hermanos.",
-    "autor": "El abuelo",
-    "categoria": "Familia",
-    "nivel": 7
-  },
-  {
-    "id": 100,
-    "texto": "Abrígate, que luego vienen los lloros.",
-    "autor": "La suegra",
-    "categoria": "Salud",
-    "nivel": 3
-  }
+  {"id": 101, "texto": "Esto lo arreglaba yo en dos tardes. Y me sobraba una.", "autor": "El cuñado", "categoria": "Política", "nivel": 10},
+  {"id": 102, "texto": "Yo soy creyente, pero no practicante. Como con el gimnasio.", "autor": "El tío", "categoria": "Religión", "nivel": 8},
+  {"id": 103, "texto": "Yo a ese lo vi en juveniles y ya dije que no valía.", "autor": "El cuñado", "categoria": "Fútbol", "nivel": 10},
+  {"id": 104, "texto": "A mi jefe le dije cuatro cosas. No estaba delante, pero se las dije.", "autor": "El cuñado", "categoria": "Trabajo", "nivel": 10},
+  {"id": 105, "texto": "¿Has estado en Roma y no has ido a la trattoria que te dije? Entonces no has estado.", "autor": "El cuñado", "categoria": "Viajes", "nivel": 10},
+  {"id": 106, "texto": "Yo iba al colegio andando, nevando y cuesta arriba. A la ida y a la vuelta.", "autor": "El abuelo", "categoria": "En mis tiempos", "nivel": 8},
+  {"id": 107, "texto": "De eso no tengo ni idea, pero te lo explico.", "autor": "El cuñado", "categoria": "Otros temas", "nivel": 9},
+  {"id": 108, "texto": "Yo no soy ni de unos ni de otros, pero escúchame bien lo que te voy a decir.", "autor": "El tío", "categoria": "Política", "nivel": 9},
+  {"id": 109, "texto": "A la misa del gallo vamos todos. Luego ya cada uno que crea en lo que quiera.", "autor": "La abuela", "categoria": "Religión", "nivel": 6},
+  {"id": 110, "texto": "Eso es penalti aquí y en la China. Dale para atrás, que lo veas.", "autor": "El tío", "categoria": "Fútbol", "nivel": 8},
+  {"id": 111, "texto": "¿Teletrabajo? O sea, que estás en casa.", "autor": "El suegro", "categoria": "Trabajo", "nivel": 8},
+  {"id": 112, "texto": "Como en España no se come en ningún sitio. Y he estado en Portugal.", "autor": "El tío", "categoria": "Viajes", "nivel": 8},
+  {"id": 113, "texto": "Una mili os hacía falta a todos. Yo salí sabiendo pelar patatas.", "autor": "El suegro", "categoria": "En mis tiempos", "nivel": 8},
+  {"id": 114, "texto": "Eso es de primero de sentido común, que ya no lo enseñan.", "autor": "El tío", "categoria": "Otros temas", "nivel": 8},
+  {"id": 115, "texto": "Todos los políticos son iguales. Menos uno que conocí yo en una boda.", "autor": "El suegro", "categoria": "Política", "nivel": 9},
+  {"id": 116, "texto": "La Biblia no me la he leído, pero te la resumo.", "autor": "El cuñado", "categoria": "Religión", "nivel": 10},
+  {"id": 117, "texto": "Antes se jugaba con barro, con un balón de cuero y sin quejarse.", "autor": "El suegro", "categoria": "Fútbol", "nivel": 8},
+  {"id": 118, "texto": "Sin mí, esa empresa cierra. Llevo de baja desde octubre, pero cierra.", "autor": "El cuñado", "categoria": "Trabajo", "nivel": 9},
+  {"id": 119, "texto": "Yo el vuelo lo saqué por nueve euros. Hay que saber qué martes mirar.", "autor": "El cuñado", "categoria": "Viajes", "nivel": 9},
+  {"id": 120, "texto": "Antes, con una naranja en Reyes, tan contentos. Y la compartíamos.", "autor": "La abuela", "categoria": "En mis tiempos", "nivel": 5},
+  {"id": 121, "texto": "No es por llevar la contraria, pero no.", "autor": "La cuñada", "categoria": "Otros temas", "nivel": 7},
+  {"id": 122, "texto": "Eso no sale en las noticias. A mí me ha llegado por un grupo.", "autor": "El primo", "categoria": "Política", "nivel": 8},
+  {"id": 123, "texto": "El cura de antes sí que daba sermones. En doce minutos, a tomar el vermú.", "autor": "El suegro", "categoria": "Religión", "nivel": 7},
+  {"id": 124, "texto": "Yo iba para profesional, pero la rodilla. Pregunta en el barrio.", "autor": "El cuñado", "categoria": "Fútbol", "nivel": 9},
+  {"id": 125, "texto": "¿Y eso que haces tú con el ordenador lo pagan?", "autor": "La tía", "categoria": "Trabajo", "nivel": 6},
+  {"id": 126, "texto": "¿Tan lejos? Con lo bien que se está en Benidorm.", "autor": "La suegra", "categoria": "Viajes", "nivel": 6},
+  {"id": 127, "texto": "Íbamos siete en un ciento veintisiete, sin cinturón, y aquí estamos.", "autor": "El tío", "categoria": "En mis tiempos", "nivel": 7},
+  {"id": 128, "texto": "Lo vi en un vídeo de cuarenta segundos. Está todo ahí.", "autor": "El primo", "categoria": "Otros temas", "nivel": 9},
+  {"id": 129, "texto": "Al alcalde lo conozco yo desde pequeño y ya apuntaba maneras.", "autor": "La tía", "categoria": "Política", "nivel": 7},
+  {"id": 130, "texto": "Yo no obligo a nadie, pero a ese niño habrá que bautizarlo.", "autor": "La suegra", "categoria": "Religión", "nivel": 8},
+  {"id": 131, "texto": "Te digo yo la alineación y ganamos hasta sin portero.", "autor": "El primo", "categoria": "Fútbol", "nivel": 8},
+  {"id": 132, "texto": "Yo no busco trabajo, busco inversores.", "autor": "El primo", "categoria": "Trabajo", "nivel": 9},
+  {"id": 133, "texto": "Después de Tailandia ya no soy la misma. Estuve cinco días.", "autor": "La prima", "categoria": "Viajes", "nivel": 8},
+  {"id": 134, "texto": "La música se acabó en el ochenta y nueve. Lo de ahora es ruido.", "autor": "El cuñado", "categoria": "En mis tiempos", "nivel": 9},
+  {"id": 135, "texto": "Ponía yo a un autónomo de presidente y en un mes, superávit.", "autor": "El cuñado", "categoria": "Política", "nivel": 9},
+  {"id": 136, "texto": "Yo soy más de energías. Bueno, y de los langostinos de Nochebuena.", "autor": "El primo", "categoria": "Religión", "nivel": 8},
+  {"id": 137, "texto": "Futbolistas, los de antes, que fumaban en el descanso y corrían más.", "autor": "El abuelo", "categoria": "Fútbol", "nivel": 5},
+  {"id": 138, "texto": "Lo importante no es trabajar mucho, es que te vean llegar.", "autor": "El tío", "categoria": "Trabajo", "nivel": 7},
+  {"id": 139, "texto": "Al aeropuerto, cuatro horas antes. Luego pasa lo que pasa.", "autor": "El suegro", "categoria": "Viajes", "nivel": 8},
+  {"id": 140, "texto": "Nosotros jugábamos en la calle hasta las diez y no pasaba nada.", "autor": "La tía", "categoria": "En mis tiempos", "nivel": 6},
+  {"id": 141, "texto": "Yo he visto pasar a muchos presidentes y el bache de mi calle sigue ahí.", "autor": "El abuelo", "categoria": "Política", "nivel": 7},
+  {"id": 142, "texto": "Le he puesto una vela a San Judas para que encuentres novio.", "autor": "La tía", "categoria": "Religión", "nivel": 7},
+  {"id": 143, "texto": "¿Y no pueden darles un balón a cada uno y que no se peleen?", "autor": "La abuela", "categoria": "Fútbol", "nivel": 4},
+  {"id": 144, "texto": "Yo desconecto del todo en vacaciones. Perdona, que me llaman.", "autor": "La prima", "categoria": "Trabajo", "nivel": 7},
+  {"id": 145, "texto": "Yo no hago turismo, yo viajo. ¿Os enseño las mil doscientas fotos?", "autor": "El primo", "categoria": "Viajes", "nivel": 9},
+  {"id": 146, "texto": "Con mil pesetas cenabas, ibas al cine y volvías con cambio.", "autor": "El abuelo", "categoria": "En mis tiempos", "nivel": 7},
+  {"id": 147, "texto": "He puesto a cada uno donde no pueda hablar de las elecciones con nadie.", "autor": "La cuñada", "categoria": "Política", "nivel": 6},
+  {"id": 148, "texto": "Ese belén está mal. En Belén no nevaba, te lo digo yo.", "autor": "El cuñado", "categoria": "Religión", "nivel": 9},
+  {"id": 149, "texto": "El árbitro es de los otros. Mira cómo se peina.", "autor": "El tío", "categoria": "Fútbol", "nivel": 9},
+  {"id": 150, "texto": "Yo entré de aprendiz un lunes y salí jubilado.", "autor": "El abuelo", "categoria": "Trabajo", "nivel": 6},
+  {"id": 151, "texto": "Este verano, sin niños. Bueno, sin niños y sin tu hermano.", "autor": "La cuñada", "categoria": "Viajes", "nivel": 5},
+  {"id": 152, "texto": "Los inviernos de antes sí que eran inviernos. Esto es primavera.", "autor": "El suegro", "categoria": "En mis tiempos", "nivel": 9},
+  {"id": 1, "texto": "¿Gambas congeladas? Yo tengo un contacto en la lonja que me las pasa vivas.", "autor": "El cuñado", "categoria": "Comida", "nivel": 9},
+  {"id": 2, "texto": "Este vino lo compro yo directamente en la bodega, por la mitad de lo que te cobran a ti.", "autor": "El cuñado", "categoria": "Vino y copas", "nivel": 9},
+  {"id": 3, "texto": "¿Alquilado todavía? Estás tirando el dinero, te lo digo yo.", "autor": "El cuñado", "categoria": "Dinero y pisos", "nivel": 10},
+  {"id": 4, "texto": "¿Has venido por la nacional? Por la comarcal te ahorras doce minutos.", "autor": "El cuñado", "categoria": "Coche y carretera", "nivel": 9},
+  {"id": 5, "texto": "¿Ese móvil te has comprado? Con el mío, por la mitad, haces lo mismo.", "autor": "El cuñado", "categoria": "Tecnología", "nivel": 9},
+  {"id": 6, "texto": "¿Y el novio para cuándo?", "autor": "La tía", "categoria": "Familia", "nivel": 8},
+  {"id": 7, "texto": "Este año toca. Lo he soñado, y yo cuando sueño un número, ojo.", "autor": "El tío", "categoria": "Lotería", "nivel": 7},
+  {"id": 8, "texto": "Eso es de estar todo el día con el aire acondicionado.", "autor": "La suegra", "categoria": "Salud", "nivel": 6},
+  {"id": 9, "texto": "Eso no es jamón ibérico. Déjame ver la pezuña y te digo hasta el nombre del cerdo.", "autor": "El cuñado", "categoria": "Comida", "nivel": 10},
+  {"id": 10, "texto": "Nota la madera. ¿No notas la madera? Es que hay que tener paladar.", "autor": "El cuñado", "categoria": "Vino y copas", "nivel": 10},
+  {"id": 11, "texto": "Yo compré el piso en el noventa y seis y ahora vale cinco veces más. Visión, se llama.", "autor": "El suegro", "categoria": "Dinero y pisos", "nivel": 9},
+  {"id": 12, "texto": "Yo de Madrid a Valencia, dos horas y media. Y parando.", "autor": "El cuñado", "categoria": "Coche y carretera", "nivel": 10},
+  {"id": 13, "texto": "Eso de la inteligencia artificial lo hacía yo con un Excel en el dos mil tres.", "autor": "El cuñado", "categoria": "Tecnología", "nivel": 10},
+  {"id": 14, "texto": "¿Y el niño para cuándo? Mira que se te pasa el arroz.", "autor": "La tía", "categoria": "Familia", "nivel": 10},
+  {"id": 15, "texto": "Lo importante es que haya salud. Pero el Gordo tampoco estorba.", "autor": "La tía", "categoria": "Lotería", "nivel": 4},
+  {"id": 16, "texto": "Los médicos no tienen ni idea. A mí me lo curó un señor de Cuenca con las manos.", "autor": "El tío", "categoria": "Salud", "nivel": 10},
+  {"id": 17, "texto": "El jamón se corta así. Quita, quita, que te vas a llevar un dedo.", "autor": "El suegro", "categoria": "Comida", "nivel": 8},
+  {"id": 18, "texto": "El cava catalán y el champán son lo mismo. Pagas la etiqueta.", "autor": "El suegro", "categoria": "Vino y copas", "nivel": 7},
+  {"id": 19, "texto": "¿Cuánto te ha costado? Uy. Te han engañado.", "autor": "El cuñado", "categoria": "Dinero y pisos", "nivel": 9},
+  {"id": 20, "texto": "Donde esté un buen diésel, que se quiten los eléctricos.", "autor": "El suegro", "categoria": "Coche y carretera", "nivel": 8},
+  {"id": 21, "texto": "Tú que eres informático, mírame la impresora, que será un momento.", "autor": "El suegro", "categoria": "Tecnología", "nivel": 8},
+  {"id": 22, "texto": "Yo no digo nada, pero luego no digáis que no lo dije.", "autor": "La suegra", "categoria": "Familia", "nivel": 8},
+  {"id": 23, "texto": "El trece sale más. Es pura estadística, míralo si quieres.", "autor": "El cuñado", "categoria": "Lotería", "nivel": 9},
+  {"id": 24, "texto": "Yo no me he puesto malo en la vida. La clave es el ajo en ayunas.", "autor": "El abuelo", "categoria": "Salud", "nivel": 8},
+  {"id": 25, "texto": "El cordero está bueno, pero le ha faltado un puntito de horno.", "autor": "La suegra", "categoria": "Comida", "nivel": 7},
+  {"id": 26, "texto": "Trae, que abro yo la botella, que tú la vas a liar.", "autor": "El cuñado", "categoria": "Vino y copas", "nivel": 7},
+  {"id": 27, "texto": "Haberme avisado, que conozco a uno que te lo dejaba a mitad de precio.", "autor": "El cuñado", "categoria": "Dinero y pisos", "nivel": 10},
+  {"id": 28, "texto": "Ese ruido es la correa. Te lo digo yo, que lo oigo desde aquí.", "autor": "El cuñado", "categoria": "Coche y carretera", "nivel": 9},
+  {"id": 29, "texto": "El móvil nos escucha. El otro día hablé de una freidora y me salió una freidora.", "autor": "El tío", "categoria": "Tecnología", "nivel": 7},
+  {"id": 30, "texto": "A mí me da igual, pero tu hermana lo hace de otra manera.", "autor": "La suegra", "categoria": "Familia", "nivel": 7},
+  {"id": 31, "texto": "Si me toca, mañana no me ve el pelo ni el jefe ni ninguno de vosotros.", "autor": "El tío", "categoria": "Lotería", "nivel": 6},
+  {"id": 32, "texto": "El gimnasio es tirar el dinero. Vente a mi huerto y verás qué abdominales.", "autor": "El suegro", "categoria": "Salud", "nivel": 9},
+  {"id": 33, "texto": "Yo el marisco lo compro en noviembre y lo congelo. Me ahorro un dineral.", "autor": "El tío", "categoria": "Comida", "nivel": 7},
+  {"id": 34, "texto": "Un vinito al día lo recomiendan los médicos. Los míos, por lo menos.", "autor": "El abuelo", "categoria": "Vino y copas", "nivel": 6},
+  {"id": 35, "texto": "Los jóvenes no compran casa porque se lo gastan todo en aguacates.", "autor": "El suegro", "categoria": "Dinero y pisos", "nivel": 9},
+  {"id": 36, "texto": "El GPS no tiene ni idea. Tú sigue recto, que yo conozco esto.", "autor": "El tío", "categoria": "Coche y carretera", "nivel": 8},
+  {"id": 37, "texto": "Yo no pago ninguna plataforma. Tengo un aparatito que lo coge todo.", "autor": "El cuñado", "categoria": "Tecnología", "nivel": 10},
+  {"id": 38, "texto": "Yo no soy de meterme en la vida de nadie, pero te estás equivocando.", "autor": "La cuñada", "categoria": "Familia", "nivel": 9},
+  {"id": 39, "texto": "Yo no juego, eso es un impuesto a los que no saben matemáticas. ¿Qué número lleváis?", "autor": "El cuñado", "categoria": "Lotería", "nivel": 10},
+  {"id": 40, "texto": "Un poco de frío no mata a nadie. Yo voy en manga corta todo el año.", "autor": "El cuñado", "categoria": "Salud", "nivel": 8},
+  {"id": 41, "texto": "Los del restaurante ese con estrella no saben hacer unas croquetas como las mías.", "autor": "La suegra", "categoria": "Comida", "nivel": 6},
+  {"id": 42, "texto": "El gin-tonic, sin ensalada. Ginebra, tónica y punto.", "autor": "El tío", "categoria": "Vino y copas", "nivel": 7},
+  {"id": 43, "texto": "Si hubieras metido mil euros en bitcoin cuando te lo dije, hoy pagabas tú la cena.", "autor": "El primo", "categoria": "Dinero y pisos", "nivel": 10},
+  {"id": 44, "texto": "Al concesionario no lo lleves. Tengo un mecánico de confianza que es un artista.", "autor": "El cuñado", "categoria": "Coche y carretera", "nivel": 9},
+  {"id": 45, "texto": "Eso se arregla apagando y encendiendo. Son ochenta euros.", "autor": "El primo", "categoria": "Tecnología", "nivel": 7},
+  {"id": 46, "texto": "Eso a ese niño se le quita con dos semanas en el pueblo.", "autor": "El abuelo", "categoria": "Familia", "nivel": 8},
+  {"id": 47, "texto": "Lo primero es tapar agujeros. Lo segundo, un barco.", "autor": "El primo", "categoria": "Lotería", "nivel": 7},
+  {"id": 48, "texto": "El dos de enero empiezo la dieta. Pásame el roscón.", "autor": "La cuñada", "categoria": "Salud", "nivel": 5},
+  {"id": 49, "texto": "La cabeza de la gamba se chupa. El que no la chupa no sabe comer.", "autor": "El tío", "categoria": "Comida", "nivel": 8},
+  {"id": 50, "texto": "Este orujo lo hace un amigo mío. No lleva etiqueta porque no le hace falta.", "autor": "El tío", "categoria": "Vino y copas", "nivel": 9},
+  {"id": 51, "texto": "Yo con tu edad ya tenía piso, coche y dos hijos.", "autor": "El suegro", "categoria": "Dinero y pisos", "nivel": 8},
+  {"id": 52, "texto": "Mi coche tiene cuatrocientos mil kilómetros y solo le he cambiado el aceite.", "autor": "El tío", "categoria": "Coche y carretera", "nivel": 8},
+  {"id": 53, "texto": "Te he mandado un vídeo por WhatsApp. ¿No lo has visto? Pues ponlo ahora, que lo vea todo el mundo.", "autor": "El tío", "categoria": "Tecnología", "nivel": 9},
+  {"id": 54, "texto": "Sentaos ya, que se enfría. Yo como luego, de pie, en la cocina.", "autor": "La suegra", "categoria": "Familia", "nivel": 5},
+  {"id": 55, "texto": "Me quedé a un número. Bueno, a uno en cada cifra.", "autor": "El tío", "categoria": "Lotería", "nivel": 8},
+  {"id": 56, "texto": "¿Alergia? Eso en mis tiempos no existía.", "autor": "El abuelo", "categoria": "Salud", "nivel": 9},
+  {"id": 57, "texto": "¿Vegetariana? Bueno, pero jamoncito sí comerás.", "autor": "La tía", "categoria": "Comida", "nivel": 9},
+  {"id": 58, "texto": "Hay que dejarlo respirar. El vino, digo, no a tu madre.", "autor": "El suegro", "categoria": "Vino y copas", "nivel": 8},
+  {"id": 59, "texto": "Hazte funcionario. Mira tu primo, a las tres en casa.", "autor": "La tía", "categoria": "Dinero y pisos", "nivel": 7},
+  {"id": 60, "texto": "Ahí cabe. Gira, gira, gira. Bueno, eso con un poco de pulimento se va.", "autor": "El cuñado", "categoria": "Coche y carretera", "nivel": 9},
+  {"id": 61, "texto": "Tanto móvil, tanto móvil. Antes en la mesa se hablaba.", "autor": "El abuelo", "categoria": "Tecnología", "nivel": 5},
+  {"id": 62, "texto": "El año que viene lo hacemos en un restaurante. Lo digo en serio.", "autor": "La cuñada", "categoria": "Familia", "nivel": 4},
+  {"id": 63, "texto": "Compra en Doña Manolita, que ahí toca siempre.", "autor": "La tía", "categoria": "Lotería", "nivel": 6},
+  {"id": 64, "texto": "Tú lo que tienes es estrés. Vete al campo y se te pasa la hernia.", "autor": "La tía", "categoria": "Salud", "nivel": 8},
+  {"id": 65, "texto": "El turrón bueno es el duro. El de chocolate es para los niños.", "autor": "El abuelo", "categoria": "Comida", "nivel": 5},
+  {"id": 66, "texto": "La cerveza se tira en dos tiempos. Mira y aprende.", "autor": "El primo", "categoria": "Vino y copas", "nivel": 8},
+  {"id": 67, "texto": "El dinero, en ladrillo. El ladrillo nunca baja.", "autor": "El suegro", "categoria": "Dinero y pisos", "nivel": 9},
+  {"id": 68, "texto": "Los alemanes, para los coches. Lo demás son juguetes.", "autor": "El suegro", "categoria": "Coche y carretera", "nivel": 8},
+  {"id": 69, "texto": "La tele la compré en una web alemana. Aquí os toman el pelo.", "autor": "El cuñado", "categoria": "Tecnología", "nivel": 9},
+  {"id": 70, "texto": "Este año nada de regalos, ¿eh? Bueno, yo he traído un detallito para todos.", "autor": "La cuñada", "categoria": "Familia", "nivel": 7},
+  {"id": 71, "texto": "Si toca, tú no digas nada, que Hacienda está escuchando.", "autor": "El suegro", "categoria": "Lotería", "nivel": 8},
+  {"id": 72, "texto": "Yo corrí una maratón sin entrenar. Es todo cabeza.", "autor": "El cuñado", "categoria": "Salud", "nivel": 10},
+  {"id": 73, "texto": "Yo la paella la hago con leña de naranjo. Lo demás es arroz con cosas.", "autor": "El cuñado", "categoria": "Comida", "nivel": 9},
+  {"id": 74, "texto": "Yo controlo. Llevo cuatro y estoy como una rosa.", "autor": "El tío", "categoria": "Vino y copas", "nivel": 8},
+  {"id": 75, "texto": "Eso lo desgravas. Tú hazme caso y ponlo todo a nombre de la empresa.", "autor": "El cuñado", "categoria": "Dinero y pisos", "nivel": 9},
+  {"id": 76, "texto": "Los radares los ponen para recaudar. Yo es que conduzco mejor rápido.", "autor": "El tío", "categoria": "Coche y carretera", "nivel": 9},
+  {"id": 77, "texto": "Quieto todo el mundo, que la foto la hago yo, que tengo ciento ocho megapíxeles.", "autor": "El primo", "categoria": "Tecnología", "nivel": 8},
+  {"id": 78, "texto": "De política no se habla en la mesa. Solo voy a decir una cosa.", "autor": "El suegro", "categoria": "Política", "nivel": 10},
+  {"id": 79, "texto": "Yo con cuatrocientos mil euros sabría qué hacer. Tú te los fundías en un mes.", "autor": "El cuñado", "categoria": "Lotería", "nivel": 9},
+  {"id": 80, "texto": "El azúcar es veneno, lo vi en un documental. ¿Queda mazapán?", "autor": "El primo", "categoria": "Salud", "nivel": 8},
+  {"id": 81, "texto": "Come más, que te has quedado en nada.", "autor": "La suegra", "categoria": "Comida", "nivel": 4},
+  {"id": 82, "texto": "Con hielo, el vino. Total, luego en el estómago se junta todo.", "autor": "El abuelo", "categoria": "Vino y copas", "nivel": 6},
+  {"id": 83, "texto": "A mí Hacienda no me pilla porque me lo sé todo.", "autor": "El tío", "categoria": "Dinero y pisos", "nivel": 8},
+  {"id": 84, "texto": "Salid ya, que luego hay caravana.", "autor": "El abuelo", "categoria": "Coche y carretera", "nivel": 4},
+  {"id": 85, "texto": "Yo tengo la misma contraseña para todo y nunca me ha pasado nada.", "autor": "La tía", "categoria": "Tecnología", "nivel": 8},
+  {"id": 86, "texto": "Yo por tu hermana mato, pero esa mudanza me pilla fatal de la espalda.", "autor": "El cuñado", "categoria": "Familia", "nivel": 8},
+  {"id": 87, "texto": "El décimo compartido se apunta en un papel, que en esta familia nos conocemos.", "autor": "La suegra", "categoria": "Lotería", "nivel": 7},
+  {"id": 88, "texto": "Ponte un calcetín con cebolla y mañana estás nuevo.", "autor": "La tía", "categoria": "Salud", "nivel": 7},
+  {"id": 89, "texto": "Esto en mi pueblo te lo ponen de tapa y gratis.", "autor": "El tío", "categoria": "Comida", "nivel": 8},
+  {"id": 90, "texto": "Para la resaca, lo mejor es seguir bebiendo. Está demostrado.", "autor": "El primo", "categoria": "Vino y copas", "nivel": 9},
+  {"id": 91, "texto": "Yo esa reforma te la hago en dos fines de semana y con lo que sobre, barbacoa.", "autor": "El cuñado", "categoria": "Dinero y pisos", "nivel": 10},
+  {"id": 92, "texto": "¿Automático? Eso no es conducir, eso es que te lleven.", "autor": "El primo", "categoria": "Coche y carretera", "nivel": 8},
+  {"id": 93, "texto": "Mi sobrino te hace la página web en una tarde por cincuenta euros.", "autor": "El tío", "categoria": "Tecnología", "nivel": 10},
+  {"id": 94, "texto": "¿Ya os vais? Si solo son las dos de la mañana y no he contado lo de la mili.", "autor": "El abuelo", "categoria": "Familia", "nivel": 6},
+  {"id": 95, "texto": "Nos ha tocado la pedrea. Descontando lo jugado, solo perdemos ciento ochenta euros.", "autor": "El abuelo", "categoria": "Lotería", "nivel": 5},
+  {"id": 96, "texto": "Yo duermo cuatro horas y rindo más que todos vosotros juntos.", "autor": "El cuñado", "categoria": "Salud", "nivel": 9},
+  {"id": 97, "texto": "La tortilla, con cebolla. Y no hay más que hablar.", "autor": "El primo", "categoria": "Comida", "nivel": 6},
+  {"id": 98, "texto": "En las rebajas de enero lo tienes a la mitad, pero tú sabrás.", "autor": "La cuñada", "categoria": "Dinero y pisos", "nivel": 6},
+  {"id": 99, "texto": "Yo a tu edad ya trabajaba, estudiaba y cuidaba de seis hermanos.", "autor": "El abuelo", "categoria": "Familia", "nivel": 7},
+  {"id": 100, "texto": "Abrígate, que luego vienen los lloros.", "autor": "La suegra", "categoria": "Salud", "nivel": 3}
 ]

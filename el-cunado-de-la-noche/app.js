@@ -12,6 +12,13 @@ const CATEGORIAS = {
   'Familia': 'familia',
   'Lotería': 'loteria',
   'Salud': 'salud',
+  'Política': 'politica',
+  'Religión': 'religion',
+  'Fútbol': 'futbol',
+  'Trabajo': 'trabajo',
+  'Viajes': 'viajes',
+  'En mis tiempos': 'tiempos',
+  'Otros temas': 'otros',
 };
 
 // De menor a mayor cuñadismo. «hasta» traduce el nivel inicial de cada cita (1 a 10) a un marco.
@@ -92,7 +99,7 @@ async function conectar() {
   }
   for (const id of ['palmares', 'colgar', 'ir-colgar', 'orden-caja', 'privacidad', 'votar-destacada', 'como-votar']) $(id).hidden = false;
   const pedida = Number(new URLSearchParams(location.search).get('cita'));
-  const enviada = pedida > 100 && estado.citas.find((c) => c.id === pedida);
+  const enviada = pedida > estado.base.length && estado.citas.find((c) => c.id === pedida);
   destacar(enviada || estado.destacada, enviada ? 'Te han enviado esta cita' : $('destacada-titulo').textContent);
   pintarGaleria();
   pintarLikes();
@@ -269,7 +276,10 @@ function abrirSelector(boton) {
   const ancho = document.documentElement.clientWidth;
   const arriba = b.top - c.height - 10;
   caja.style.left = `${Math.max(12, Math.min(b.left + b.width / 2 - c.width / 2, ancho - c.width - 12))}px`;
-  caja.style.top = `${arriba > 8 ? arriba : Math.min(b.bottom + 10, innerHeight - c.height - 8)}px`;
+  const abajo = b.bottom + 10;
+  const cabeAbajo = abajo + c.height + 8 <= innerHeight;
+  const enPortada = boton.parentElement.id === 'marco'; // ahí, por arriba taparía el título
+  caja.style.top = `${arriba > 8 && !(enPortada && cabeAbajo) ? arriba : Math.min(abajo, innerHeight - c.height - 8)}px`;
   ($('selector-opciones').querySelector('[aria-pressed="true"]') ?? $('selector-opciones').querySelector('.opcion')).focus({ preventScroll: true });
 }
 
@@ -436,7 +446,6 @@ function pintarPodio() {
   $('podio').replaceChildren(...ganadoras.map((cita, i) => {
     const li = document.createElement('li');
     const cuadro = crearCuadro(cita);
-    cuadro.classList.remove('grande');
     if (i === 0) cuadro.querySelector('.marco').append(crearEscarapela());
     li.append(cuadro);
     return li;
@@ -466,7 +475,7 @@ function crearEscarapela() {
 function citaDelDia() {
   const hoy = new Date();
   const dia = Math.floor(Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()) / 86400000);
-  // 37 es coprimo con 100: recorre las cien citas sin repetir y salta de categoría cada día.
+  // 37 es primo: mientras el total no sea múltiplo de 37, recorre todas las citas sin repetir y salta de categoría cada día.
   return estado.base[(dia * 37) % estado.base.length];
 }
 
@@ -533,7 +542,6 @@ function filtrar() {
 function crearCuadro(cita) {
   const cuadro = $('plantilla-cuadro').content.cloneNode(true).firstElementChild;
   cuadro.dataset.cat = CATEGORIAS[cita.categoria];
-  cuadro.classList.toggle('grande', nivelDe(cita) === 5);
   cuadro.querySelector('.marco').dataset.marco = marcoDe(cita).id;
   cuadro.querySelector('.marco').dataset.cita = cita.id;
   cuadro.classList.toggle('corta', cita.texto.length < 62);
@@ -547,13 +555,55 @@ function crearCuadro(cita) {
   return cuadro;
 }
 
+/** Columnas que caben en la sala; las medidas son las de `.sala` en styles.css. */
+function columnas() {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  return Math.max(1, Math.floor(($('sala').clientWidth + 2.75 * rem) / (21.75 * rem)));
+}
+
+/**
+ * Reparte las citas en filas completas: las de gala ocupan dos columnas solo si caben, para no dejar huecos.
+ * Devuelve el ancho (1 o 2) de cada cuadro que se cuelga; son al menos `minimo`, más los que cierren la última fila.
+ */
+function repartir(citas, cols, minimo) {
+  const anchos = [];
+  let hueco = cols;
+  let inicioFila = 0;
+  let anterior = false; // la fila de arriba empezaba con un cuadro doble
+  for (let i = 0; i < citas.length && (i < minimo || hueco < cols); i++) {
+    const gala = (n) => citas[n] && nivelDe(citas[n]) === 5;
+    let doble = cols > 1 && hueco > 1 && gala(i);
+    if (doble && cols === 3 && hueco === 3 && anterior && gala(i + 1)) doble = false; // alterna el lado
+    anchos.push(doble ? 2 : 1);
+    hueco -= doble ? 2 : 1;
+    if (!hueco) {
+      anterior = anchos[inicioFila] === 2;
+      hueco = cols;
+      inicioFila = i + 1;
+    }
+  }
+  // Fin de la colección con la fila a medias: se ensanchan los últimos.
+  if (hueco < cols) {
+    for (let i = anchos.length - 1; i >= inicioFila && hueco; i--) if (anchos[i] === 1) { anchos[i] = 2; hueco--; }
+  }
+  return anchos;
+}
+
+let columnasPintadas = 0;
 function pintarGaleria() {
   const resultado = filtrar();
-  $('sala').replaceChildren(...resultado.slice(0, estado.visibles).map(crearCuadro));
+  columnasPintadas = columnas();
+  const anchos = repartir(resultado, columnasPintadas, estado.visibles);
+  $('sala').replaceChildren(...anchos.map((ancho, i) => {
+    const cuadro = crearCuadro(resultado[i]);
+    cuadro.classList.toggle('doble', ancho === 2);
+    cuadro.classList.toggle('grande', ancho === 2 || (columnasPintadas === 1 && nivelDe(resultado[i]) === 5));
+    return cuadro;
+  }));
   $('recuento').textContent = resultado.length
     ? plural(resultado.length, 'cita')
     : 'Ninguna cita coincide. Prueba con otra palabra.';
-  const quedan = resultado.length - estado.visibles;
+  const quedan = resultado.length - anchos.length;
   $('ver-mas').hidden = quedan <= 0;
   $('ver-mas').textContent = `Ver más citas (quedan ${quedan})`;
   $('limpiar').hidden = !estado.categoria && !estado.busqueda.trim();
@@ -636,7 +686,6 @@ function ensayar() {
   const quedan = 140 - $('f-texto').value.length;
   $('f-cuenta').textContent = `Quedan ${plural(quedan, 'letra')}.`;
   const cuadro = crearCuadro({ ...frase, id: 0, nivel: 7, texto: frase.texto || 'Aquí se verá tu frase' });
-  cuadro.classList.remove('grande');
   cuadro.querySelector('.pie-cuadro').remove();
   $('ensayo').replaceChildren(cuadro);
 }
@@ -720,7 +769,10 @@ function pintarLuces() {
 
 async function iniciar() {
   pintarLuces();
-  addEventListener('resize', pintarLuces);
+  addEventListener('resize', () => {
+    pintarLuces();
+    if (estado.citas.length && columnas() !== columnasPintadas) pintarGaleria();
+  });
   try {
     const respuesta = await fetch('citas.json');
     if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
@@ -740,6 +792,10 @@ async function iniciar() {
   destacar(leerUrl() ?? estado.delDia, 'Te han enviado esta cita');
   pintarFiltros();
   pintarGaleria();
+  document.fonts.ready.then(() => { // en el móvil los filtros van en una tira: que se vea el elegido
+    const elegido = $('filtros').querySelector('[aria-pressed="true"]');
+    $('filtros').scrollLeft = elegido.offsetLeft - $('filtros').offsetLeft - 20;
+  });
   prepararFormulario();
   conectar();
 
@@ -761,8 +817,8 @@ async function iniciar() {
   $('selector').addEventListener('toggle', (e) => { if (e.newState === 'closed') selector.cita = null; });
   $('orden').addEventListener('change', (e) => aplicarFiltros({ orden: e.target.value }));
   $('ver-mas').addEventListener('click', () => {
-    const antes = estado.visibles;
-    estado.visibles += POR_PAGINA;
+    const antes = $('sala').children.length;
+    estado.visibles = antes + POR_PAGINA;
     pintarGaleria();
     $('sala').children[antes]?.querySelector('button').focus({ preventScroll: true });
   });
