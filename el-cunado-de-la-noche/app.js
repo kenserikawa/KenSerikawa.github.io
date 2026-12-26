@@ -547,7 +547,19 @@ function firmar(firma, cita) {
   firma.append(crear('span', 'oculto', textoNivel(cita)));
 }
 
+// Giro que deja de frente cada cara del dado (la primera es el 1)
+const CARAS = [[0, 0], [0, -90], [-90, 0], [90, 0], [0, 90], [0, 180]];
+const dado = { cara: 0, vueltas: 0 };
+
+function tirarDado() {
+  dado.cara = (dado.cara + 1 + Math.floor(Math.random() * 5)) % 6; // nunca repite cara
+  dado.vueltas += 360;
+  const [x, y] = CARAS[dado.cara];
+  $('cubo').style.transform = `rotateX(${x + dado.vueltas}deg) rotateY(${y + dado.vueltas}deg)`;
+}
+
 function sacarAlAzar() {
+  tirarDado();
   const resto = estado.citas.filter((c) => c !== estado.destacada && c !== estado.delDia);
   const cita = resto[Math.floor(Math.random() * resto.length)];
   destacar(cita, 'Una cita al azar');
