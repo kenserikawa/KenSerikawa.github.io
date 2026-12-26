@@ -26,12 +26,15 @@
 
   <header class="cabecera">
     <h1>El Cuñado de la Noche</h1>
-    <p>Cien frases que alguien dirá esta Navidad en tu mesa, enmarcadas como merecen.</p>
+    <p>Las frases que alguien dirá esta Navidad en tu mesa, enmarcadas como merecen.</p>
   </header>
 
   <main>
     <section class="destacada" aria-labelledby="destacada-titulo">
-      <h2 id="destacada-titulo">La cita del día</h2>
+      <div class="titulo-cita">
+        <h2 id="destacada-titulo">La cita del día</h2>
+        <button class="enlace" id="volver" type="button" hidden>Volver a la cita del día</button>
+      </div>
       <div class="marco marco-grande" id="marco" data-marco="oro">
         <blockquote class="lienzo">
           <p id="destacada-texto">Descolgando la cita de hoy…</p>
@@ -41,14 +44,14 @@
       <div class="bajo-cuadro">
         <div class="acciones">
           <button class="boton boton-principal" id="aleatoria" type="button" disabled>Sacar otra al azar</button>
-          <button class="boton" id="votar-destacada" type="button" disabled>Me gusta</button>
+          <button class="corazon" id="votar-destacada" type="button" disabled></button>
           <button class="boton" id="compartir" type="button" disabled>Compartir</button>
-          <a class="enlace" id="ir-colgar" href="#colgar" hidden>Colgar la mía</a>
-          <button class="enlace" id="volver" type="button" hidden>Volver a la cita del día</button>
+          <a class="enlace" id="ir-colgar" href="#colgar" hidden>Colgar mi frase</a>
         </div>
         <div class="leyenda">
           <p id="leyenda-titulo">El marco indica el nivel de cuñadismo</p>
-          <ul id="leyenda" aria-labelledby="leyenda-titulo"></ul>
+          <ul class="opciones" id="leyenda" aria-labelledby="leyenda-titulo"></ul>
+          <p class="segun" id="destacada-segun"></p>
         </div>
       </div>
     </section>
@@ -57,23 +60,23 @@
       <div class="palmares-interior">
         <div class="palmares-intro">
           <h2 id="palmares-titulo" tabindex="-1">La mejor frase de la cena</h2>
-          <p>Las tres que más gustan entre todos los que pasan por aquí.</p>
+          <p>Las tres con más corazones. Para dar el tuyo, pulsa el corazón o toca dos veces el cuadro.</p>
         </div>
         <ol class="podio" id="podio"></ol>
-        <p class="vacio" id="podio-vacio">Todavía no ha ganado nadie. Pulsa «Me gusta» en cualquier cuadro y aparecerá aquí.</p>
+        <p class="vacio" id="podio-vacio">Todavía no ha ganado nadie. Dale al corazón de cualquier cuadro y aparecerá aquí.</p>
       </div>
     </section>
 
     <section class="colgar" id="colgar" hidden aria-labelledby="colgar-titulo">
       <div class="colgar-intro">
-        <h2 id="colgar-titulo" tabindex="-1">Cuelga la tuya</h2>
-        <p>¿En tu mesa se ha dicho algo mejor? Escríbela. La revisamos antes de colgarla.</p>
+        <h2 id="colgar-titulo" tabindex="-1">Cuelga tu frase</h2>
+        <p>Escribe lo que se ha dicho en tu mesa. La revisamos antes de colgarla y empieza con marco de bronce: los votos dirán si merece uno mejor.</p>
       </div>
       <form id="formulario" novalidate>
         <div class="campo">
           <label for="f-texto">La frase, tal como la dijo</label>
           <textarea id="f-texto" rows="3" maxlength="140" required aria-describedby="f-texto-ayuda f-texto-error"></textarea>
-          <p class="ayuda" id="f-texto-ayuda">Sin nombres ni datos de personas reales. <span id="f-cuenta">Quedan 140 letras.</span></p>
+          <p class="ayuda" id="f-texto-ayuda"><span>Sin nombres ni datos de personas reales.</span> <span id="f-cuenta">Quedan 140 letras.</span></p>
           <p class="error" id="f-texto-error" hidden></p>
         </div>
         <div class="campo">
@@ -84,13 +87,9 @@
           <label for="f-categoria">Categoría</label>
           <select id="f-categoria"></select>
         </div>
-        <div class="campo campo-ancho">
-          <label for="f-nivel">Nivel de cuñadismo</label>
-          <input type="range" id="f-nivel" min="1" max="10" value="8">
-          <output id="f-nivel-texto" for="f-nivel"></output>
-        </div>
         <div class="campo-ancho" id="turnstile"></div>
         <p class="error campo-ancho" id="f-error" role="alert" hidden></p>
+        <p class="exito campo-ancho" id="f-exito" role="status"></p>
         <button class="boton boton-principal campo-ancho" id="enviar" type="submit">Enviar la frase</button>
       </form>
       <div class="ensayo" id="ensayo" aria-hidden="true"></div>
@@ -98,7 +97,7 @@
 
     <section class="galeria" id="galeria" aria-labelledby="galeria-titulo" tabindex="-1">
       <h2 id="galeria-titulo">La colección</h2>
-      <p class="entradilla">Cuanto más cuñadismo tiene la frase, mejor es el marco: madera hasta el nivel 6, bronce para el 7, plata para el 8, oro para el 9 y gala con bombillas para el 10.</p>
+      <p class="entradilla">Cuanto más cuñadismo tiene la frase, mejor es el marco: madera, bronce, plata, oro y gala con bombillas. <span id="como-votar" hidden>Lo decidís entre todos: toca el marco que hay debajo de cada cuadro.</span></p>
 
       <div class="controles">
         <label class="buscador">
@@ -111,7 +110,7 @@
       <div class="resultado">
         <p id="recuento" role="status"></p>
         <label class="orden" id="orden-caja" hidden>Ordenar por
-          <select id="orden"><option value="">más nuevas</option><option value="gustan">más me gusta</option></select>
+          <select id="orden"><option value="">más nuevas</option><option value="gustan">más corazones</option></select>
         </label>
         <button class="enlace" id="limpiar" type="button" hidden>Quitar filtros</button>
       </div>
@@ -122,18 +121,25 @@
 
   <footer class="pie">
     <p>Las frases de la colección son inventadas. El parecido con tu cuñado, no.</p>
-    <p id="privacidad" hidden>Sin registro ni publicidad. Tus «Me gusta» se guardan con un número al azar, sin tu nombre. El formulario usa Cloudflare Turnstile para frenar a los robots.</p>
+    <p id="privacidad" hidden>Sin registro ni publicidad. Tus corazones y votos se guardan con un número al azar, sin tu nombre. El formulario usa Cloudflare Turnstile para frenar a los robots.</p>
   </footer>
 
   <p class="oculto" id="anuncio" role="status"></p>
   <div class="aviso" id="aviso"><span id="aviso-texto" role="status"></span></div>
+
+  <div class="selector" id="selector" popover role="dialog" aria-labelledby="selector-titulo">
+    <p id="selector-titulo">¿Cuánto cuñadismo tiene?</p>
+    <ul class="opciones" id="selector-opciones"></ul>
+    <p class="segun" id="selector-segun"></p>
+  </div>
 
   <template id="plantilla-cuadro">
     <article class="cuadro">
       <div class="marco"><blockquote class="lienzo"><p></p><footer class="firma"></footer></blockquote></div>
       <div class="pie-cuadro">
         <p class="ficha"></p>
-        <button class="boton votar" type="button">Me gusta</button>
+        <button class="abrir-nivel" type="button" aria-haspopup="dialog"><span class="marco muestra"><span class="lienzo"></span></span><span class="nombre-marco"></span></button>
+        <button class="corazon votar" type="button"></button>
       </div>
     </article>
   </template>

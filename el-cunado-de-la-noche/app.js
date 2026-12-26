@@ -1,5 +1,6 @@
 const { api: API, turnstile: TURNSTILE } = window.CUNADO;
 const CLAVE_GUSTAN = 'cunado-de-la-noche:me-gusta';
+const CLAVE_MARCOS = 'cunado-de-la-noche:marcos';
 const CLAVE_VISITANTE = 'cunado-de-la-noche:visitante';
 const POR_PAGINA = 24;
 const CATEGORIAS = {
@@ -13,22 +14,33 @@ const CATEGORIAS = {
   'Salud': 'salud',
 };
 
-// De menor a mayor cuñadismo; cada marco llega hasta el nivel indicado.
+// De menor a mayor cuñadismo. «hasta» traduce el nivel inicial de cada cita (1 a 10) a un marco.
 const MARCOS = [
-  { id: 'madera', nombre: 'Madera', hasta: 6, rango: 'hasta 6' },
-  { id: 'bronce', nombre: 'Bronce', hasta: 7, rango: 'nivel 7' },
-  { id: 'plata', nombre: 'Plata', hasta: 8, rango: 'nivel 8' },
-  { id: 'oro', nombre: 'Oro', hasta: 9, rango: 'nivel 9' },
-  { id: 'gala', nombre: 'Gala', hasta: 10, rango: 'nivel 10' },
+  { id: 'madera', nombre: 'Madera', cuanto: 'apenas', hasta: 6 },
+  { id: 'bronce', nombre: 'Bronce', cuanto: 'un poco', hasta: 7 },
+  { id: 'plata', nombre: 'Plata', cuanto: 'bastante', hasta: 8 },
+  { id: 'oro', nombre: 'Oro', cuanto: 'mucho', hasta: 9 },
+  { id: 'gala', nombre: 'Gala', cuanto: 'cuñadísimo', hasta: 10 },
 ];
+const VOTOS_DE_SALIDA = 5; // lo que pesa el nivel inicial frente a los votos
+const MINIMOS = [1.5, 2.5, 3.5, 4.3]; // media necesaria para bronce, plata, oro y gala
 const AUTORES = ['El cuñado', 'La cuñada', 'El tío', 'La tía', 'El suegro', 'La suegra', 'El abuelo', 'La abuela', 'El primo', 'La prima'];
-const marcoDe = (nivel) => MARCOS.find((m) => nivel <= m.hasta).id;
+
+/** Marco de una cita, del 1 (madera) al 5 (gala), según la media de los votos. */
+function nivelDe(cita) {
+  const [suma, n] = estado.niveles[cita.id] ?? [0, 0];
+  const inicial = MARCOS.findIndex((m) => cita.nivel <= m.hasta) + 1;
+  const media = (inicial * VOTOS_DE_SALIDA + suma) / (VOTOS_DE_SALIDA + n);
+  return 1 + MINIMOS.filter((minimo) => media >= minimo).length;
+}
+const marcoDe = (cita) => MARCOS[nivelDe(cita) - 1];
 
 const $ = (id) => document.getElementById(id);
 const estado = {
   base: [], citas: [], delDia: null, destacada: null,
   categoria: null, busqueda: '', orden: '', visibles: POR_PAGINA,
   conectado: false, likes: {}, gustan: new Set(leer(CLAVE_GUSTAN, [])), enviando: new Set(),
+  niveles: {}, misMarcos: leer(CLAVE_MARCOS, {}), enviandoMarco: new Set(),
 };
 
 /* ---------- Navegador y servidor ---------- */
@@ -68,8 +80,9 @@ const explicar = (error) => (error.deServidor ? error.message : 'No hay conexió
 async function conectar() {
   if (!API) return;
   try {
-    const { frases, likes } = await pedir('/api/frases');
+    const { frases, likes, niveles = {} } = await pedir('/api/frases');
     estado.likes = likes;
+    estado.niveles = niveles;
     estado.citas = [...frases, ...estado.base];
     estado.citas.forEach(indexar);
     estado.conectado = true;
@@ -77,34 +90,50 @@ async function conectar() {
     console.warn('Sin servidor de likes:', error);
     return;
   }
-  for (const id of ['palmares', 'colgar', 'ir-colgar', 'orden-caja', 'privacidad', 'votar-destacada']) $(id).hidden = false;
+  for (const id of ['palmares', 'colgar', 'ir-colgar', 'orden-caja', 'privacidad', 'votar-destacada', 'como-votar']) $(id).hidden = false;
+  $('leyenda-titulo').textContent = '¿Cuánto cuñadismo tiene? Toca un marco';
   const pedida = Number(new URLSearchParams(location.search).get('cita'));
   const enviada = pedida > 100 && estado.citas.find((c) => c.id === pedida);
-  if (enviada) destacar(enviada, 'Te han enviado esta cita');
+  destacar(enviada || estado.destacada, enviada ? 'Te han enviado esta cita' : $('destacada-titulo').textContent);
   pintarGaleria();
   pintarLikes();
 }
 
 /* ---------- Me gusta ---------- */
 
+const CORAZON = 'M12 20.7 4.2 13a5 5 0 0 1 7.100-7.100l.7.7.7-.7a5 5 0 0 1 7.100 7.100z';
+
+function fijarLike(id, gusta) {
+  if (estado.gustan.has(id) === gusta) return;
+  if (gusta) estado.gustan.add(id);
+  else estado.gustan.delete(id);
+  estado.likes[id] = Math.max(0, (estado.likes[id] ?? 0) + (gusta ? 1 : -1));
+  guardar(CLAVE_GUSTAN, [...estado.gustan]);
+  pintarLikes();
+}
+
 async function alternarLike(id) {
-  if (estado.enviando.has(id)) return;
   const activo = !estado.gustan.has(id);
-  const antes = estado.likes[id] ?? 0;
-  const marcar = (gusta, n) => {
-    if (gusta) estado.gustan.add(id);
-    else estado.gustan.delete(id);
-    estado.likes[id] = n;
-    guardar(CLAVE_GUSTAN, [...estado.gustan]);
-    pintarLikes();
-  };
+  fijarLike(id, activo);
+  document.querySelectorAll(`[data-votar="${id}"]`).forEach((b) => animarCorazon(b, activo));
+  if (activo) navigator.vibrate?.(12);
+
+  // El corazón responde al instante; si se pulsa varias veces seguidas, solo se envía el estado final.
+  if (estado.enviando.has(id)) return;
   estado.enviando.add(id);
-  marcar(activo, Math.max(0, antes + (activo ? 1 : -1)));
+  let confirmado = !activo;
   try {
-    const { n } = await pedir('/api/likes', { id, visitante: idVisitante(), activo });
-    marcar(activo, n);
+    while (estado.gustan.has(id) !== confirmado) {
+      const enviado = estado.gustan.has(id);
+      const { n } = await pedir('/api/likes', { id, visitante: idVisitante(), activo: enviado });
+      confirmado = enviado;
+      if (estado.gustan.has(id) === enviado) {
+        estado.likes[id] = n;
+        pintarLikes();
+      }
+    }
   } catch (error) {
-    marcar(!activo, antes);
+    fijarLike(id, confirmado);
     avisar(explicar(error));
   } finally {
     estado.enviando.delete(id);
@@ -119,17 +148,261 @@ function pintarLikes() {
 function pintarBotonLike(boton) {
   const id = Number(boton.dataset.votar);
   const n = estado.likes[id] ?? 0;
+  if (!boton.firstElementChild) {
+    boton.innerHTML = `<span class="latido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CORAZON}"/></svg></span><span class="cifra"></span>`;
+  }
   boton.hidden = !estado.conectado;
-  boton.textContent = n ? `Me gusta (${n})` : 'Me gusta';
-  boton.classList.toggle('votado', estado.gustan.has(id));
+  boton.querySelector('.cifra').textContent = n || '';
   boton.setAttribute('aria-pressed', String(estado.gustan.has(id)));
-  boton.setAttribute('aria-label', `${boton.textContent}: ${estado.citas.find((c) => c.id === id)?.texto}`);
+  boton.setAttribute('aria-label', `Me gusta (${n}): ${estado.citas.find((c) => c.id === id)?.texto}`);
 }
 
-const porLikes = (a, b) => (estado.likes[b.id] ?? 0) - (estado.likes[a.id] ?? 0) || b.nivel - a.nivel;
+/* ---------- Nivel de cuñadismo ---------- */
+
+const citaDe = (id) => estado.citas.find((c) => c.id === id);
+
+function fijarMarco(id, marco) {
+  const antes = estado.misMarcos[id] ?? 0;
+  const [suma, n] = estado.niveles[id] ?? [0, 0];
+  estado.niveles[id] = [suma - antes + marco, n - (antes ? 1 : 0) + (marco ? 1 : 0)];
+  if (marco) estado.misMarcos[id] = marco;
+  else delete estado.misMarcos[id];
+  guardar(CLAVE_MARCOS, estado.misMarcos);
+  pintarNivel(id);
+}
+
+async function votarMarco(id, elegido) {
+  const previo = estado.misMarcos[id] ?? 0;
+  fijarMarco(id, elegido === previo ? 0 : elegido); // tocar el mismo marco retira el voto
+  $('anuncio').textContent = segun(citaDe(id));
+  navigator.vibrate?.(12);
+  if (estado.enviandoMarco.has(id)) return;
+  estado.enviandoMarco.add(id);
+  let confirmado = previo;
+  try {
+    while ((estado.misMarcos[id] ?? 0) !== confirmado) {
+      const marco = estado.misMarcos[id] ?? 0;
+      const { suma, n } = await pedir('/api/niveles', { id, visitante: idVisitante(), marco });
+      confirmado = marco;
+      if ((estado.misMarcos[id] ?? 0) === marco) {
+        estado.niveles[id] = [suma, n];
+        pintarNivel(id);
+      }
+    }
+  } catch (error) {
+    fijarMarco(id, confirmado);
+    avisar(explicar(error));
+  } finally {
+    estado.enviandoMarco.delete(id);
+  }
+}
+
+/** Repinta los cuadros de una cita y, si ha cambiado de marco, lo celebra o lo lamenta. */
+function pintarNivel(id) {
+  const cita = citaDe(id);
+  const nuevo = nivelDe(cita);
+  document.querySelectorAll(`.marco[data-cita="${id}"]`).forEach((marco) => {
+    const antes = MARCOS.findIndex((m) => m.id === marco.dataset.marco) + 1;
+    if (antes === nuevo) return;
+    marco.dataset.marco = MARCOS[nuevo - 1].id;
+    marco.querySelector('.oculto').textContent = textoNivel(cita);
+    animarMarco(marco, nuevo > antes);
+  });
+  document.querySelectorAll(`.abrir-nivel[data-nivel-de="${id}"]`).forEach((b) => pintarBotonNivel(b, cita));
+  if (estado.destacada === cita) pintarOpciones($('leyenda'), $('destacada-segun'), cita);
+  if (selector.cita === cita) pintarOpciones($('selector-opciones'), $('selector-segun'), cita);
+}
+
+const textoNivel = (cita) => `. Nivel de cuñadismo: ${nivelDe(cita)} de 5.`;
+
+function segun(cita) {
+  if (!estado.conectado) return '';
+  const n = estado.niveles[cita.id]?.[1] ?? 0;
+  const mio = MARCOS[(estado.misMarcos[cita.id] ?? 0) - 1];
+  const quien = n ? `${marcoDe(cita).nombre}, según ${plural(n, 'cuñado')}.` : `${marcoDe(cita).nombre} de salida. Aún no ha votado nadie.`;
+  return mio ? `${quien} Tu voto: ${mio.nombre.toLowerCase()}.` : quien;
+}
+
+function pintarBotonNivel(boton, cita) {
+  boton.hidden = !estado.conectado;
+  boton.dataset.nivelDe = cita.id;
+  boton.classList.toggle('votado', cita.id in estado.misMarcos);
+  boton.querySelector('.marco').dataset.marco = marcoDe(cita).id;
+  boton.querySelector('.nombre-marco').textContent = marcoDe(cita).nombre;
+  boton.setAttribute('aria-label', `Votar el nivel de cuñadismo. ${segun(cita)}`);
+}
+
+function pintarOpciones(lista, pie, cita) {
+  if (!lista.children.length) {
+    lista.replaceChildren(...MARCOS.map((m, i) => {
+      const li = crear('li', '', '');
+      const boton = crear('button', 'opcion', '');
+      boton.type = 'button';
+      boton.dataset.elegir = i + 1;
+      const muestra = crear('span', 'marco muestra', '');
+      muestra.dataset.marco = m.id;
+      muestra.append(crear('span', 'lienzo', ''));
+      const nombre = crear('span', 'nombre', m.nombre);
+      nombre.append(crear('span', 'rango', ''));
+      boton.append(muestra, nombre);
+      li.append(boton);
+      return li;
+    }));
+  }
+  lista.dataset.cita = cita.id;
+  const mio = estado.misMarcos[cita.id] ?? 0;
+  [...lista.children].forEach((li, i) => {
+    const boton = li.firstElementChild;
+    const actual = nivelDe(cita) === i + 1;
+    boton.disabled = !estado.conectado;
+    boton.classList.toggle('actual', actual);
+    boton.setAttribute('aria-pressed', String(mio === i + 1));
+    boton.querySelector('.rango').textContent = mio === i + 1 ? 'tu voto' : MARCOS[i].cuanto;
+  });
+  pie.textContent = segun(cita);
+}
+
+const selector = { cita: null };
+
+function abrirSelector(boton) {
+  if (!HTMLElement.prototype.showPopover) { // navegadores antiguos: se vota desde la portada
+    destacar(citaDe(Number(boton.dataset.nivelDe)), 'Vota esta cita');
+    $('destacada-titulo').scrollIntoView();
+    return;
+  }
+  selector.cita = citaDe(Number(boton.dataset.nivelDe));
+  pintarOpciones($('selector-opciones'), $('selector-segun'), selector.cita);
+  const caja = $('selector');
+  caja.showPopover();
+  const b = boton.getBoundingClientRect();
+  const c = { width: caja.offsetWidth, height: caja.offsetHeight }; // sin contar la animación de entrada
+  const ancho = document.documentElement.clientWidth;
+  const arriba = b.top - c.height - 10;
+  caja.style.left = `${Math.max(12, Math.min(b.left + b.width / 2 - c.width / 2, ancho - c.width - 12))}px`;
+  caja.style.top = `${arriba > 8 ? arriba : Math.min(b.bottom + 10, innerHeight - c.height - 8)}px`;
+  ($('selector-opciones').querySelector('[aria-pressed="true"]') ?? $('selector-opciones').querySelector('.opcion')).focus({ preventScroll: true });
+}
+
+function animarMarco(marco, sube) {
+  if (sinMovimiento.matches || !marco.offsetParent) return;
+  if (!sube) {
+    // Baja de categoría: el cuadro se descuelga un poco.
+    marco.animate([
+      { transform: 'none' }, { transform: 'rotate(-3deg) translateY(6px)', offset: .25 }, { transform: 'rotate(1.8deg) translateY(3px)', offset: .5 },
+      { transform: 'rotate(-.8deg)', offset: .75 }, { transform: 'none' },
+    ], { duration: 700, easing: 'ease-out' });
+    return;
+  }
+  marco.animate([{ transform: 'scale(.96)' }, { transform: 'scale(1.035)', offset: .45 }, { transform: 'none' }], { duration: 560, easing: 'ease-out' });
+  const brillo = crear('span', 'brillo', '');
+  brillo.setAttribute('aria-hidden', 'true');
+  marco.append(brillo);
+  pieza(brillo, 'rayo', [{ transform: 'translateX(-120%) skewX(-18deg)' }, { transform: 'translateX(320%) skewX(-18deg)' }], { duration: 850, easing: 'ease-in-out' });
+  setTimeout(() => brillo.remove(), 900);
+  if (marco.dataset.marco === 'gala') {
+    // Las bombillas parpadean antes de quedarse encendidas.
+    marco.querySelector('.lienzo').animate(
+      [0, 1, .1, 1, .3, 1].map((opacity) => ({ opacity, easing: 'steps(1)' })),
+      { duration: 900, pseudoElement: '::before' },
+    );
+  }
+}
+
+/* ---------- Animaciones del corazón ---------- */
+
+const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** Añade una pieza decorativa, la anima y la retira al terminar. */
+function pieza(padre, clase, fotogramas, opciones, html = '') {
+  const el = crear('span', clase, '');
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = html;
+  padre.append(el);
+  el.animate(fotogramas, { fill: 'both', ...opciones }).finished.finally(() => el.remove());
+  return el;
+}
+
+function animarCorazon(boton, activo) {
+  if (sinMovimiento.matches || !boton.offsetParent) return;
+  const latido = boton.querySelector('.latido');
+  const svg = latido.querySelector('svg');
+  svg.getAnimations().forEach((a) => a.cancel());
+  latido.querySelectorAll('.mitad, .onda, .chispa').forEach((el) => el.remove());
+  boton.querySelector('.cifra').animate(
+    [{ transform: `translateY(${activo ? 90 : -90}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: 260, easing: 'cubic-bezier(.2, .9, .3, 1)' },
+  );
+
+  if (!activo) {
+    // Se parte en dos y cae; debajo queda el contorno.
+    const mitad = `<svg viewBox="0 0 24 24"><path d="${CORAZON}"/></svg>`;
+    for (const lado of [-1, 1]) {
+      pieza(latido, `mitad ${lado < 0 ? 'izquierda' : 'derecha'}`, [
+        { transform: 'none', opacity: 1 },
+        { transform: `translate(${lado * 3}px, -3px) rotate(${lado * 10}deg)`, opacity: 1, offset: .3, easing: 'ease-in' },
+        { transform: `translate(${lado * 11}px, 24px) rotate(${lado * 50}deg)`, opacity: 0 },
+      ], { duration: 400, easing: 'ease-out' }, mitad);
+    }
+    svg.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.06)', offset: .6 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+    return;
+  }
+
+  svg.animate([
+    { transform: 'scale(.2)' },
+    { transform: 'scale(1.38)', offset: .38 },
+    { transform: 'scale(.88)', offset: .62 },
+    { transform: 'scale(1.08)', offset: .82 },
+    { transform: 'none' },
+  ], { duration: 560, easing: 'ease-out' });
+  pieza(latido, 'onda', [{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.9)', opacity: 0 }], { duration: 480, easing: 'ease-out' });
+  for (let i = 0; i < 10; i++) {
+    const angulo = (i / 10) * 2 * Math.PI + .3;
+    const lejos = i % 2 ? 23 : 32;
+    const donde = (r) => `translate(${(Math.cos(angulo) * r).toFixed(1)}px, ${(Math.sin(angulo) * r).toFixed(1)}px)`;
+    pieza(latido, `chispa chispa-${i % 3}`, [
+      { transform: `${donde(8)} scale(0)`, opacity: 1 },
+      { transform: `${donde(lejos * .85)} scale(1)`, opacity: 1, offset: .5 },
+      { transform: `${donde(lejos)} scale(0)`, opacity: 0 },
+    ], { duration: 620, delay: 90, easing: 'cubic-bezier(.1, .7, .3, 1)' });
+  }
+}
+
+function corazonGrande(x, y) {
+  if (sinMovimiento.matches) return;
+  const giro = Math.random() * 24 - 12;
+  const el = pieza(document.body, 'corazon-grande', [
+    { transform: `rotate(${giro}deg) scale(0)`, opacity: 0 },
+    { transform: `rotate(${giro}deg) scale(1.2)`, opacity: 1, offset: .18 },
+    { transform: `rotate(${giro}deg) scale(.94)`, opacity: 1, offset: .3 },
+    { transform: `rotate(${giro}deg) scale(1)`, opacity: 1, offset: .62, easing: 'ease-in' },
+    { transform: `translateY(-90px) rotate(${giro / 2}deg) scale(1.15)`, opacity: 0 },
+  ], { duration: 950, easing: 'ease-out' }, `<svg viewBox="0 0 24 24"><path d="${CORAZON}"/></svg>`);
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+}
+
+/** Dos toques seguidos en un cuadro dan «Me gusta»; nunca lo quitan. */
+let toque = { marco: null, hora: 0 };
+function tocarMarco(e, marco) {
+  const seguido = toque.marco === marco && e.timeStamp - toque.hora < 350;
+  toque = seguido ? { marco: null, hora: 0 } : { marco, hora: e.timeStamp };
+  if (!seguido) return;
+  const boton = marco.id === 'marco' ? $('votar-destacada') : marco.closest('.cuadro')?.querySelector('[data-votar]');
+  if (!boton || boton.hidden) return;
+  getSelection().removeAllRanges(); // el doble clic selecciona una palabra
+  corazonGrande(e.clientX, e.clientY);
+  const id = Number(boton.dataset.votar);
+  if (!estado.gustan.has(id)) alternarLike(id);
+}
+
+const porLikes = (a, b) => (estado.likes[b.id] ?? 0) - (estado.likes[a.id] ?? 0) || nivelDe(b) - nivelDe(a);
 
 function pintarPodio() {
   const ganadoras = estado.citas.filter((c) => estado.likes[c.id] > 0).sort(porLikes).slice(0, 3);
+  // Si no cambia el orden no se rehace, para no cortar la animación.
+  const orden = ganadoras.map((c) => c.id).join();
+  if (orden === $('podio').dataset.orden) return;
+  $('podio').dataset.orden = orden;
   const enfocado = $('podio').contains(document.activeElement) && document.activeElement.dataset.votar;
   $('podio').replaceChildren(...ganadoras.map((cita, i) => {
     const li = document.createElement('li');
@@ -174,12 +447,10 @@ function destacar(cita, titulo) {
   $('destacada-titulo').textContent = esDelDia ? 'La cita del día' : titulo;
   $('destacada-texto').textContent = `«${cita.texto}»`;
   $('marco').dataset.cat = CATEGORIAS[cita.categoria];
-  $('marco').dataset.marco = marcoDe(cita.nivel);
+  $('marco').dataset.marco = marcoDe(cita).id;
+  $('marco').dataset.cita = cita.id;
   firmar($('destacada-firma'), cita);
-  for (const li of $('leyenda').children) {
-    if (li.dataset.nivel === marcoDe(cita.nivel)) li.setAttribute('aria-current', 'true');
-    else li.removeAttribute('aria-current');
-  }
+  pintarOpciones($('leyenda'), $('destacada-segun'), cita);
   $('votar-destacada').dataset.votar = cita.id;
   pintarBotonLike($('votar-destacada'));
   $('volver').hidden = esDelDia;
@@ -187,28 +458,14 @@ function destacar(cita, titulo) {
 
 function firmar(firma, cita) {
   firma.textContent = cita.autor;
-  firma.append(crear('span', 'oculto', `. Nivel de cuñadismo: ${cita.nivel} de 10.`));
-}
-
-function pintarLeyenda() {
-  $('leyenda').replaceChildren(...MARCOS.map((m) => {
-    const li = crear('li', '', '');
-    li.dataset.nivel = m.id;
-    const muestra = crear('span', 'marco muestra', '');
-    muestra.dataset.marco = m.id;
-    muestra.append(crear('span', 'lienzo', ''));
-    const nombre = crear('span', 'nombre', m.nombre);
-    nombre.append(crear('span', 'rango', ` ${m.rango}`));
-    li.append(muestra, nombre);
-    return li;
-  }));
+  firma.append(crear('span', 'oculto', textoNivel(cita)));
 }
 
 function sacarAlAzar() {
   const resto = estado.citas.filter((c) => c !== estado.destacada && c !== estado.delDia);
   const cita = resto[Math.floor(Math.random() * resto.length)];
   destacar(cita, 'Una cita al azar');
-  $('anuncio').textContent = `${cita.texto} ${cita.autor}. Nivel ${cita.nivel} de 10.`;
+  $('anuncio').textContent = `${cita.texto} ${cita.autor}. Nivel ${nivelDe(cita)} de 5.`;
   const marco = $('marco');
   marco.classList.remove('oscila');
   void marco.offsetWidth; // reinicia la animación
@@ -247,8 +504,9 @@ function filtrar() {
 function crearCuadro(cita) {
   const cuadro = $('plantilla-cuadro').content.cloneNode(true).firstElementChild;
   cuadro.dataset.cat = CATEGORIAS[cita.categoria];
-  cuadro.classList.toggle('grande', cita.nivel === 10);
-  cuadro.querySelector('.marco').dataset.marco = marcoDe(cita.nivel);
+  cuadro.classList.toggle('grande', nivelDe(cita) === 5);
+  cuadro.querySelector('.marco').dataset.marco = marcoDe(cita).id;
+  cuadro.querySelector('.marco').dataset.cita = cita.id;
   cuadro.classList.toggle('corta', cita.texto.length < 62);
   cuadro.querySelector('.lienzo p').textContent = `«${cita.texto}»`;
   firmar(cuadro.querySelector('.firma'), cita);
@@ -256,6 +514,7 @@ function crearCuadro(cita) {
   const boton = cuadro.querySelector('.votar');
   boton.dataset.votar = cita.id;
   pintarBotonLike(boton);
+  pintarBotonNivel(cuadro.querySelector('.abrir-nivel'), cita);
   return cuadro;
 }
 
@@ -341,16 +600,13 @@ const leerFormulario = () => ({
   texto: $('f-texto').value.replace(/\s+/g, ' ').trim(),
   autor: $('f-autor').value,
   categoria: $('f-categoria').value,
-  nivel: Number($('f-nivel').value),
 });
 
 function ensayar() {
   const frase = leerFormulario();
   const quedan = 140 - $('f-texto').value.length;
   $('f-cuenta').textContent = `Quedan ${plural(quedan, 'letra')}.`;
-  const marco = MARCOS.find((m) => m.id === marcoDe(frase.nivel));
-  $('f-nivel-texto').textContent = `Nivel ${frase.nivel}, marco de ${marco.nombre.toLowerCase()}`;
-  const cuadro = crearCuadro({ ...frase, id: 0, texto: frase.texto || 'Aquí se verá tu frase' });
+  const cuadro = crearCuadro({ ...frase, id: 0, nivel: 7, texto: frase.texto || 'Aquí se verá tu frase' });
   cuadro.classList.remove('grande');
   cuadro.querySelector('.pie-cuadro').remove();
   $('ensayo').replaceChildren(cuadro);
@@ -365,14 +621,14 @@ async function enviarFrase(e) {
     return mostrarError('', 'Falta comprobar que no eres un robot. Espera a que termine y vuelve a enviarla.');
   }
   mostrarError('', '');
+  $('f-exito').textContent = '';
   $('enviar').disabled = true;
   $('enviar').textContent = 'Enviando…';
   try {
     await pedir('/api/frases', { ...frase, turnstile: captcha.token });
     $('f-texto').value = '';
     ensayar();
-    avisar('Frase recibida. Aparecerá en la galería cuando la revisemos.');
-    $('colgar-titulo').focus({ preventScroll: true });
+    $('f-exito').textContent = 'Frase recibida. Aparecerá en la galería cuando la revisemos.';
   } catch (error) {
     mostrarError(error.campo, explicar(error));
   } finally {
@@ -388,7 +644,10 @@ function prepararFormulario() {
   $('f-categoria').replaceChildren(...Object.keys(CATEGORIAS).map((c) => new Option(c, c)));
   $('formulario').addEventListener('focusin', cargarCaptcha, { once: true });
   $('formulario').addEventListener('input', ensayar);
-  $('f-texto').addEventListener('input', () => { if (!$('f-texto-error').hidden) mostrarError('', ''); });
+  $('f-texto').addEventListener('input', () => {
+    $('f-exito').textContent = '';
+    if (!$('f-texto-error').hidden) mostrarError('', '');
+  });
   $('formulario').addEventListener('submit', enviarFrase);
   ensayar();
 }
@@ -448,7 +707,6 @@ async function iniciar() {
   estado.citas = estado.base;
   estado.citas.forEach(indexar);
 
-  pintarLeyenda();
   estado.delDia = citaDelDia();
   destacar(leerUrl() ?? estado.delDia, 'Te han enviado esta cita');
   pintarFiltros();
@@ -468,6 +726,9 @@ async function iniciar() {
     aplicarFiltros({ categoria: null, busqueda: '' });
     $('buscador').focus({ preventScroll: true });
   });
+  if (HTMLElement.prototype.showPopover) addEventListener('scroll', () => $('selector').hidePopover(), { passive: true });
+  else $('selector').hidden = true;
+  $('selector').addEventListener('toggle', (e) => { if (e.newState === 'closed') selector.cita = null; });
   $('orden').addEventListener('change', (e) => aplicarFiltros({ orden: e.target.value }));
   $('ver-mas').addEventListener('click', () => {
     const antes = estado.visibles;
@@ -478,6 +739,15 @@ async function iniciar() {
   document.addEventListener('click', (e) => {
     const boton = e.target.closest('[data-votar]');
     if (boton) alternarLike(Number(boton.dataset.votar));
+    const opcion = e.target.closest('[data-elegir]');
+    if (opcion) {
+      if (!sinMovimiento.matches) opcion.querySelector('.marco').animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.3)', offset: .5 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
+      votarMarco(Number(opcion.closest('.opciones').dataset.cita), Number(opcion.dataset.elegir));
+    }
+    const abrir = e.target.closest('.abrir-nivel');
+    if (abrir) abrirSelector(abrir);
+    const marco = e.target.closest('.marco:not(.muestra)');
+    if (marco) tocarMarco(e, marco);
   });
 }
 
